@@ -7,156 +7,172 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Silkscreen:wght@400;700&family=Space+Grotesk:wght@300;400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Silkscreen:wght@400;700&family=Space+Grotesk:wght@300;400;500;600;700&display=swap"
       rel="stylesheet"
     />
   </head>
   <body>
+    <!-- Fullscreen fixed WebGL canvas -->
     <canvas id="webgl-canvas"></canvas>
-
-    <!-- Atmospheric overlays -->
     <div class="vignette"></div>
-    <div class="scanlines"></div>
+    <div class="noise-grain"></div>
     <div class="top-progress" id="top-progress"></div>
 
     <!-- Custom Magnetic Cursor -->
     <div class="cursor-dot" id="cursor-dot" aria-hidden="true"></div>
     <div class="cursor-ring" id="cursor-ring" aria-hidden="true"></div>
 
-    <!-- Persistent Top Header -->
-    <header class="hud-header">
+    <!-- Minimal Persistent Top Header -->
+    <header class="hud-header" id="hud-header">
       <button class="brand-mark" id="brand-home" aria-label="Scroll to top">
         <span class="brand-pixel">SUMAN</span>
-        <span class="brand-sub">// SUMAN-RAJ-19</span>
+        <span class="brand-sub">// RAJ</span>
       </button>
 
       <div class="hud-meta">
         <span class="live-dot"></span>
-        <span id="hud-coords">Z: 00.00 // WEBGL2: 60FPS</span>
+        <span id="hud-coords">DEPTH: 000% // WEBGL2</span>
       </div>
 
       <nav class="hud-nav">
-        <button class="pill-btn pill-btn--sm" id="btn-cmd" title="Command Palette (Cmd+K)">⌘K</button>
-        <button class="pill-btn pill-btn--sm" id="btn-sound" aria-pressed="false">SOUND: OFF</button>
-        <button class="pill-btn" id="btn-work">WORK</button>
+        <button class="pill-btn pill-btn--ghost pill-btn--sm" id="btn-cmd" title="Command Palette (Cmd+K)">⌘K</button>
+        <button class="pill-btn pill-btn--ghost pill-btn--sm" id="btn-sound" aria-pressed="false">SOUND</button>
+        <button class="pill-btn pill-btn--ghost" id="btn-nav-work">WORK</button>
         <button class="pill-btn pill-btn--accent" id="btn-contact">CONTACT</button>
       </nav>
     </header>
 
-    <!-- Central Reticle -->
-    <div class="reticle" id="reticle" aria-hidden="true">
-      <div class="reticle-ring"></div>
-      <div class="reticle-crosshair"></div>
-      <span class="reticle-label" id="reticle-label">WORK // 02</span>
-    </div>
-
-    <!-- Scroll-driven Portfolio Stages -->
-    <main class="hud-stages">
-      <!-- Stage 0: Hero -->
-      <section class="stage stage--active" data-stage="0">
-        <div class="glass-card hero-card">
-          <div class="availability-pill">
+    <!-- Continuous Vertical Scroll Journey -->
+    <main class="scroll-page" id="scroll-page">
+      <!-- Section 01: Hero -->
+      <section class="chapter chapter--hero" id="section-0" data-chapter="0">
+        <div class="hero-wrap">
+          <div class="eyebrow-row reveal" data-speed="0.06">
             <span class="live-dot"></span>
-            <span>HARDWORKING · INNOVATION-DRIVEN</span>
+            <span>FULL-STACK · AI / ML · FRONTEND</span>
           </div>
-          <h1 class="hero-title">SUMAN RAJ</h1>
-          <div class="hero-role">FULL-STACK · AI / ML · FRONTEND ENGINEER</div>
-          <p class="hero-desc">
-            Hardworking builder obsessed with new innovation — engineering everything from full-stack &amp; AI/ML systems to zero-network acoustic modems, WebRTC DSP audio, and 3D WebGL interfaces.
-          </p>
-          <div class="hero-actions">
-            <button class="pill-btn pill-btn--accent" id="btn-hero-work">EXPLORE WORK →</button>
-            <button class="pill-btn" id="btn-hero-contact">HIRE ME</button>
+
+          <h1 class="display-title reveal" data-speed="0.04">
+            <span class="title-line">SUMAN</span>
+            <span class="title-line title-line--italic">RAJ</span>
+          </h1>
+
+          <div class="hero-bottom-grid reveal" data-speed="0.08">
+            <div class="glass-card hero-card spotlight-card">
+              <div class="card-corner card-corner--tl">+</div>
+              <div class="card-corner card-corner--br">+</div>
+              <div class="card-eyebrow">SYS.01 // INNOVATION-DRIVEN BUILDER</div>
+              <p class="hero-desc">
+                Hardworking engineer obsessed with bold ideas — from zero-network acoustic modems and WebRTC DSP audio to full-stack AI/ML platforms &amp; WebGL worlds.
+              </p>
+              <div class="hero-actions">
+                <button class="pill-btn pill-btn--accent" id="btn-hero-work">EXPLORE WORK ↓</button>
+                <button class="pill-btn" id="btn-hero-contact">LET'S TALK</button>
+              </div>
+            </div>
+
+            <div class="selector-panel">
+              <div class="selector-title">ATMOSPHERE // SHADER</div>
+              <div class="selector-list" id="looking-for-list">
+                <button class="selector-item is-selected" data-preset="0">
+                  <span class="selector-idx">01</span>
+                  <span>AURORA NOIR</span>
+                </button>
+                <button class="selector-item" data-preset="1">
+                  <span class="selector-idx">02</span>
+                  <span>CYBER MATRIX</span>
+                </button>
+                <button class="selector-item" data-preset="2">
+                  <span class="selector-idx">03</span>
+                  <span>SOLAR FLARE</span>
+                </button>
+                <button class="selector-item" data-preset="3">
+                  <span class="selector-idx">04</span>
+                  <span>MONOCHROME LAB</span>
+                </button>
+              </div>
+            </div>
           </div>
         </div>
 
-        <div class="portal-badge">
-          <span class="portal-line"></span>
-          <span class="portal-text">SCROLL // DIVE IN</span>
-        </div>
-
-        <div class="selector-panel">
-          <div class="selector-title">EXPERIENCE MODE // SHADER</div>
-          <div class="selector-list" id="looking-for-list">
-            <button class="selector-item is-selected" data-preset="0">
-              <span class="selector-idx">01</span>
-              <span>COSMIC HELIX</span>
-            </button>
-            <button class="selector-item" data-preset="1">
-              <span class="selector-idx">02</span>
-              <span>CYBER MATRIX</span>
-            </button>
-            <button class="selector-item" data-preset="2">
-              <span class="selector-idx">03</span>
-              <span>SOLAR FLARE</span>
-            </button>
-            <button class="selector-item" data-preset="3">
-              <span class="selector-idx">04</span>
-              <span>MONOCHROME LAB</span>
-            </button>
-          </div>
+        <div class="scroll-indicator" aria-hidden="true">
+          <span class="scroll-indicator-line"></span>
+          <span class="scroll-indicator-text">SCROLL</span>
         </div>
       </section>
 
-      <!-- Stage 1: // SELECTED WORK inside Mosaic Tunnel -->
-      <section class="stage" data-stage="1">
-        <div class="lab-left">
-          <div class="mono-tag">FEATURED CASE STUDIES</div>
-          <h2 class="lab-title">// WORK</h2>
-          <p class="lab-copy">
-            Select a project below to inspect architecture, shader pipeline, and measurable product impact.
-          </p>
-          <div class="project-switcher" id="project-switcher"></div>
-        </div>
+      <!-- Section 02: Selected Work (Staggered Editorial Glass Cards) -->
+      <section class="chapter chapter--work" id="section-1" data-chapter="1">
+        <div class="section-inner">
+          <header class="section-header reveal" data-speed="0.05">
+            <div class="mono-tag">02 // SELECTED ARCHIVE</div>
+            <h2 class="section-title">FEATURED <span class="italic-accent">Work</span></h2>
+            <p class="section-sub">
+              Real shipped systems spanning real-time WebRTC DSP, civic-tech full-stack platforms, creative coding, and air-gap acoustic transfer.
+            </p>
+          </header>
 
-        <div class="glass-card lab-right" id="active-project-card">
-          <div class="card-eyebrow" id="proj-category">WEBGL / 3D PRODUCT</div>
-          <h3 class="proj-title" id="proj-title">AETHER CHRONO</h3>
-          <p class="proj-summary" id="proj-summary"></p>
-          <div class="proj-impact" id="proj-impact"></div>
-          <div class="proj-stack" id="proj-stack"></div>
-          <button class="pill-btn pill-btn--accent pill-btn--sm" id="btn-open-case">
-            OPEN CASE STUDY →
-          </button>
+          <div class="staggered-grid" id="work-cards-grid"></div>
         </div>
       </section>
 
-      <!-- Stage 2: // TECH STACK & SHADER LAB -->
-      <section class="stage" data-stage="2">
-        <div class="glass-card stack-card">
-          <div class="card-eyebrow">SYS.03 // ENGINEERING ARSENAL</div>
-          <h2 class="stage-heading">TECH STACK &amp; SHADER LAB</h2>
+      <!-- Section 03: Capabilities & Lab -->
+      <section class="chapter chapter--stack" id="section-2" data-chapter="2">
+        <div class="section-inner">
+          <header class="section-header reveal" data-speed="0.05">
+            <div class="mono-tag">03 // THE LAB &amp; ARSENAL</div>
+            <h2 class="section-title">CRAFT &amp; <span class="italic-accent">Capabilities</span></h2>
+            <p class="section-sub">
+              Bridging systems engineering, applied AI/ML, and tactile frontend motion into cohesive digital products.
+            </p>
+          </header>
+
           <div class="skills-grid" id="skills-grid"></div>
-          <div class="stack-actions">
-            <button class="pill-btn pill-btn--sm" id="btn-randomize-lab">MUTATE 3D FIELD ✦</button>
+
+          <div class="lab-bar glass-card spotlight-card reveal" data-speed="0.04">
+            <div class="lab-bar-left">
+              <div class="card-eyebrow">INTERACTIVE SANDBOX</div>
+              <div class="lab-bar-title">Click anywhere in deep space to send a 3D shockwave, or mutate the particle field.</div>
+            </div>
+            <div class="lab-bar-actions">
+              <button class="pill-btn pill-btn--accent" id="btn-randomize-lab">MUTATE FIELD ✦</button>
+              <button class="pill-btn" id="btn-open-archive">FULL ARCHIVE</button>
+            </div>
           </div>
         </div>
       </section>
 
-      <!-- Stage 3: // COLLABORATE Finale -->
-      <section class="stage" data-stage="3">
-        <div class="glass-card finale-card">
-          <div class="card-eyebrow">SYS.04 // LET'S COLLABORATE</div>
-          <h2 class="stage-heading">BUILD SOMETHING UNFORGETTABLE</h2>
-          <p class="hero-desc">
-            Looking for a creative developer to build an interactive launch site, 3D product experience, or design system?
-          </p>
-          <div class="finale-actions">
-            <button class="pill-btn pill-btn--accent" id="btn-finale-contact">SEND TRANSMISSION</button>
-            <button class="pill-btn" id="btn-copy-email">COPY EMAIL</button>
+      <!-- Section 04: Finale / Collaborate -->
+      <section class="chapter chapter--contact" id="section-3" data-chapter="3">
+        <div class="section-inner section-inner--center">
+          <div class="finale-wrap reveal" data-speed="0.05">
+            <div class="mono-tag">04 // INITIATE TRANSMISSION</div>
+            <h2 class="finale-title">
+              LET'S BUILD <br />
+              SOMETHING <span class="italic-accent">Unforgettable</span>
+            </h2>
+            <div class="glass-card finale-card spotlight-card">
+              <p class="hero-desc">
+                Open to ambitious freelance builds, internships, and full-time engineering roles across Full-Stack, AI/ML &amp; Frontend.
+              </p>
+              <div class="finale-actions">
+                <button class="pill-btn pill-btn--accent" id="btn-finale-contact">SEND TRANSMISSION →</button>
+                <button class="pill-btn" id="btn-copy-email">COPY EMAIL</button>
+              </div>
+              <div class="social-row" id="social-row"></div>
+            </div>
           </div>
-          <div class="social-row" id="social-row"></div>
         </div>
       </section>
     </main>
 
-    <!-- Bottom Progress & Chapter Dots -->
+    <!-- Subtle Persistent Bottom HUD -->
     <footer class="hud-footer">
-      <div class="scroll-hint" id="scroll-hint">SCROLL TO EXPLORE ↓</div>
+      <div class="scroll-hint" id="scroll-hint">SUMAN-RAJ-19 // 2026</div>
       <div class="chapter-dots" id="chapter-dots">
         <button class="dot is-active" data-goto="0" aria-label="Intro"></button>
         <button class="dot" data-goto="1" aria-label="Selected Work"></button>
-        <button class="dot" data-goto="2" aria-label="Tech Stack"></button>
+        <button class="dot" data-goto="2" aria-label="Capabilities"></button>
         <button class="dot" data-goto="3" aria-label="Contact"></button>
       </div>
       <div class="chapter-counter" id="chapter-counter">01 / 04</div>
@@ -172,7 +188,7 @@
           </div>
           <button class="pill-btn pill-btn--sm" data-close-modal="modal-work">CLOSE ✕</button>
         </div>
-        <div class="work-grid" id="modal-work-grid"></div>
+        <div class="modal-work-grid" id="modal-work-grid"></div>
       </div>
     </div>
 
@@ -188,7 +204,7 @@
         </div>
         <p class="hero-desc" id="case-summary" style="margin-bottom: 16px"></p>
         <div class="proj-impact" id="case-impact" style="margin-bottom: 16px"></div>
-        <div class="proj-stack" id="case-stack" style="margin-bottom: 20px"></div>
+        <div class="proj-stack" id="case-stack" style="margin-bottom: 22px"></div>
         <div class="finale-actions" style="justify-content: flex-start; margin-top: 0">
           <a class="pill-btn pill-btn--accent" id="case-repo-link" href="https://github.com/Suman-Raj-19" target="_blank" rel="noreferrer" style="text-decoration: none">
             VIEW ON GITHUB ↗

@@ -10,104 +10,65 @@ import {
 import { PALETTE_PRESETS, WebGLWorld } from './world';
 
 const canvas = document.getElementById('webgl-canvas') as HTMLCanvasElement;
-const stages = Array.from(document.querySelectorAll<HTMLElement>('.stage'));
+const header = document.getElementById('hud-header') as HTMLElement;
 const dots = Array.from(document.querySelectorAll<HTMLButtonElement>('.dot'));
-const reticle = document.getElementById('reticle') as HTMLElement;
-const reticleLabel = document.getElementById('reticle-label') as HTMLElement;
+const chapters = Array.from(document.querySelectorAll<HTMLElement>('.chapter'));
 const hudCoords = document.getElementById('hud-coords') as HTMLElement;
 const chapterCounter = document.getElementById('chapter-counter') as HTMLElement;
-const scrollHint = document.getElementById('scroll-hint') as HTMLElement;
 const topProgress = document.getElementById('top-progress') as HTMLElement;
 
-let scrollProgress = 0; // 0.0 .. 3.0
 let lastActiveStage = -1;
-let activeProject: PortfolioProject = PORTFOLIO_PROJECTS[0];
 
-const world = new WebGLWorld(canvas, (progress, activeStage) => {
-  hudCoords.textContent = `Z: ${(progress * 12.5).toFixed(2).padStart(5, '0')} // WEBGL2: 60FPS`;
-  topProgress.style.width = `${(progress / 3) * 100}%`;
-
-  if (activeStage !== lastActiveStage) {
-    lastActiveStage = activeStage;
-    stages.forEach((el, idx) => {
-      el.classList.toggle('stage--active', idx === activeStage);
-    });
-    dots.forEach((dot, idx) => {
-      dot.classList.toggle('is-active', idx === activeStage);
-    });
-    chapterCounter.textContent = `0${activeStage + 1} / 04`;
-    scrollHint.textContent = activeStage === 3 ? 'TOP ↑' : 'SCROLL TO EXPLORE ↓';
-
-    const showReticle = activeStage === 1 || activeStage === 2;
-    reticle.classList.toggle('is-visible', showReticle);
-    if (activeStage === 1) reticleLabel.textContent = 'WORK // 02';
-    if (activeStage === 2) reticleLabel.textContent = 'LAB // 03';
-  }
-});
-
-// Populate Selected Work switcher & card
-const projectSwitcher = document.getElementById('project-switcher') as HTMLElement;
-const projCategory = document.getElementById('proj-category') as HTMLElement;
-const projTitle = document.getElementById('proj-title') as HTMLElement;
-const projSummary = document.getElementById('proj-summary') as HTMLElement;
-const projImpact = document.getElementById('proj-impact') as HTMLElement;
-const projStack = document.getElementById('proj-stack') as HTMLElement;
-
-function renderActiveProject(project: PortfolioProject) {
-  activeProject = project;
-  projCategory.textContent = `${project.category} // ${project.year}`;
-  projTitle.textContent = project.title;
-  projSummary.textContent = project.summary;
-  projImpact.textContent = `✦ ${project.impact}`;
-  projStack.innerHTML = project.stack
-    .map((s) => `<span class="stack-chip">${s}</span>`)
-    .join('');
-
-  Array.from(projectSwitcher.children).forEach((btn, idx) => {
-    btn.classList.toggle('is-selected', PORTFOLIO_PROJECTS[idx].id === project.id);
-  });
-}
-
-PORTFOLIO_PROJECTS.forEach((project) => {
-  const btn = document.createElement('button');
-  btn.className = 'selector-item';
-  btn.innerHTML = `<span class="selector-idx">${project.index}</span><span>${project.title}</span>`;
-  btn.addEventListener('click', () => {
-    audioEngine.playChime(580);
-    world.triggerMutate();
-    renderActiveProject(project);
-  });
-  projectSwitcher.appendChild(btn);
-});
-renderActiveProject(PORTFOLIO_PROJECTS[0]);
+// Render Staggered 3D Editorial Project Cards in Section 02
+const workCardsGrid = document.getElementById('work-cards-grid') as HTMLElement;
+workCardsGrid.innerHTML = PORTFOLIO_PROJECTS.map(
+  (p, idx) => `
+  <article class="project-card spotlight-card reveal" data-speed="${idx % 2 === 0 ? '0.045' : '-0.045'}" data-tilt data-case-id="${p.id}">
+    <div class="card-corner card-corner--tl">+</div>
+    <div class="card-corner card-corner--br">+</div>
+    <div class="project-card-top">
+      <span class="project-card-idx">${p.index} // ${p.year}</span>
+      <span>${p.category}</span>
+    </div>
+    <h3 class="project-card-title">${p.title}</h3>
+    <p class="project-card-summary">${p.summary}</p>
+    <div class="project-card-impact">✦ ${p.impact}</div>
+    <div class="proj-stack">
+      ${p.stack.map((s) => `<span class="stack-chip">${s}</span>`).join('')}
+    </div>
+    <div class="project-card-footer">
+      <button class="pill-btn pill-btn--accent pill-btn--sm" data-open-case="${p.id}">
+        CASE STUDY →
+      </button>
+      <a class="pill-btn pill-btn--sm" href="${p.repoUrl}" target="_blank" rel="noreferrer" style="text-decoration: none">
+        GITHUB ↗
+      </a>
+      ${
+        p.liveUrl
+          ? `<a class="pill-btn pill-btn--sm" href="${p.liveUrl}" target="_blank" rel="noreferrer" style="text-decoration: none">LIVE ↗</a>`
+          : ''
+      }
+    </div>
+  </article>`
+).join('');
 
 // Populate Work Modal Grid
 const modalWorkGrid = document.getElementById('modal-work-grid') as HTMLElement;
 modalWorkGrid.innerHTML = PORTFOLIO_PROJECTS.map(
   (p) => `
   <article class="work-item" data-case-id="${p.id}">
-    <div class="work-tag">${p.category} // ${p.year}</div>
+    <div class="work-tag">${p.index} // ${p.category} · ${p.year}</div>
     <h3>${p.title}</h3>
     <p>${p.summary}</p>
     <div class="proj-stack">${p.stack.map((s) => `<span class="stack-chip">${s}</span>`).join('')}</div>
   </article>`
 ).join('');
 
-modalWorkGrid.querySelectorAll<HTMLElement>('[data-case-id]').forEach((card) => {
-  card.addEventListener('click', () => {
-    const found = PORTFOLIO_PROJECTS.find((p) => p.id === card.dataset.caseId);
-    if (found) {
-      closeAllModals();
-      openCaseStudy(found);
-    }
-  });
-});
-
 // Populate Tech Stack Grid
 const skillsGrid = document.getElementById('skills-grid') as HTMLElement;
 skillsGrid.innerHTML = SKILL_CLUSTERS.map(
-  (group) => `
-  <div class="skill-group">
+  (group, idx) => `
+  <div class="skill-group spotlight-card reveal" data-speed="${idx === 1 ? '-0.04' : '0.04'}" data-tilt>
     <div class="skill-group-title">${group.group}</div>
     <div class="skill-chips">
       ${group.items.map((item) => `<span class="stack-chip">${item}</span>`).join('')}
@@ -124,6 +85,106 @@ socialRow.innerHTML = PORTFOLIO_OWNER.socials
   )
   .join('');
 
+// Wire Project Card clicks
+workCardsGrid.querySelectorAll<HTMLButtonElement>('[data-open-case]').forEach((btn) => {
+  btn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const found = PORTFOLIO_PROJECTS.find((p) => p.id === btn.dataset.openCase);
+    if (found) openCaseStudy(found);
+  });
+});
+
+modalWorkGrid.querySelectorAll<HTMLElement>('[data-case-id]').forEach((card) => {
+  card.addEventListener('click', () => {
+    const found = PORTFOLIO_PROJECTS.find((p) => p.id === card.dataset.caseId);
+    if (found) {
+      closeAllModals();
+      openCaseStudy(found);
+    }
+  });
+});
+
+// Initialize WebGL World driven by continuous vertical scroll
+const world = new WebGLWorld(canvas, (progress, activeStage) => {
+  const pct = Math.round((progress / 3) * 100);
+  hudCoords.textContent = `DEPTH: ${String(pct).padStart(3, '0')}% // WEBGL2`;
+  topProgress.style.width = `${(progress / 3) * 100}%`;
+
+  if (activeStage !== lastActiveStage) {
+    lastActiveStage = activeStage;
+    dots.forEach((dot, idx) => {
+      dot.classList.toggle('is-active', idx === activeStage);
+    });
+    chapterCounter.textContent = `0${activeStage + 1} / 04`;
+  }
+});
+
+// Scroll choreography: continuous top -> bottom parallax + IntersectionObserver reveals
+const reveals = Array.from(document.querySelectorAll<HTMLElement>('.reveal'));
+const io = new IntersectionObserver(
+  (entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('is-in');
+      }
+    });
+  },
+  { threshold: 0.12, rootMargin: '0px 0px -6% 0px' }
+);
+reveals.forEach((el) => io.observe(el));
+
+// Immediately reveal hero items
+requestAnimationFrame(() => {
+  document
+    .querySelectorAll('#section-0 .reveal')
+    .forEach((el) => el.classList.add('is-in'));
+});
+
+function updateScrollSync() {
+  const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+  const ratio = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+  world.setProgress(ratio * 3);
+  header.classList.toggle('is-scrolled', window.scrollY > 36);
+
+  // Per-element vertical parallax depth
+  const vh = window.innerHeight;
+  for (const el of reveals) {
+    const speed = Number(el.dataset.speed ?? 0);
+    if (!speed || !el.classList.contains('is-in')) continue;
+    const rect = el.getBoundingClientRect();
+    const offsetFromCenter = rect.top + rect.height / 2 - vh / 2;
+    const py = offsetFromCenter * speed;
+    el.style.setProperty('--py', `${py.toFixed(1)}px`);
+  }
+}
+
+window.addEventListener('scroll', updateScrollSync, { passive: true });
+window.addEventListener('resize', updateScrollSync);
+updateScrollSync();
+
+// Spotlight Sheen & 3D Tilt on Cards
+document.querySelectorAll<HTMLElement>('.spotlight-card').forEach((card) => {
+  card.addEventListener('pointermove', (e) => {
+    const rect = card.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    card.style.setProperty('--mx', `${x}px`);
+    card.style.setProperty('--my', `${y}px`);
+
+    if (card.hasAttribute('data-tilt')) {
+      const rx = ((y / rect.height) - 0.5) * -5;
+      const ry = ((x / rect.width) - 0.5) * 5;
+      card.style.transform = `perspective(1200px) translate3d(0, var(--py, 0px), 0) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
+    }
+  });
+
+  card.addEventListener('pointerleave', () => {
+    if (card.hasAttribute('data-tilt')) {
+      card.style.transform = '';
+    }
+  });
+});
+
 // Custom Magnetic Cursor
 const cursorDot = document.getElementById('cursor-dot') as HTMLElement;
 const cursorRing = document.getElementById('cursor-ring') as HTMLElement;
@@ -139,8 +200,8 @@ window.addEventListener('pointermove', (e) => {
 });
 
 function tickCursor() {
-  cx += (tx - cx) * 0.18;
-  cy += (ty - cy) * 0.18;
+  cx += (tx - cx) * 0.16;
+  cy += (ty - cy) * 0.16;
   cursorRing.style.transform = `translate(${cx}px, ${cy}px) translate(-50%, -50%)`;
   requestAnimationFrame(tickCursor);
 }
@@ -149,17 +210,15 @@ tickCursor();
 document.addEventListener('mouseover', (e) => {
   const target = e.target as HTMLElement | null;
   const interactive = target?.closest(
-    'button, a, .work-item, .stack-chip, .hero-title, .lab-title, .proj-title, .stage-heading'
+    'button, a, .project-card, .work-item, .stack-chip, .selector-item'
   );
   cursorRing.classList.toggle('is-hovering', Boolean(interactive));
 });
 
-// Subtle magnetic pull on pill buttons and selector items
+// Subtle magnetic button pull
 document.addEventListener('pointermove', (e) => {
-  const target = (e.target as HTMLElement | null)?.closest<HTMLElement>(
-    '.pill-btn, .selector-item'
-  );
-  document.querySelectorAll<HTMLElement>('.pill-btn, .selector-item').forEach((el) => {
+  const target = (e.target as HTMLElement | null)?.closest<HTMLElement>('.pill-btn');
+  document.querySelectorAll<HTMLElement>('.pill-btn').forEach((el) => {
     if (el !== target && el.dataset.mag) {
       el.style.transform = '';
       delete el.dataset.mag;
@@ -167,45 +226,14 @@ document.addEventListener('pointermove', (e) => {
   });
   if (target) {
     const rect = target.getBoundingClientRect();
-    const dx = ((e.clientX - (rect.left + rect.width / 2)) / rect.width) * 8;
-    const dy = ((e.clientY - (rect.top + rect.height / 2)) / rect.height) * 6;
+    const dx = ((e.clientX - (rect.left + rect.width / 2)) / rect.width) * 7;
+    const dy = ((e.clientY - (rect.top + rect.height / 2)) / rect.height) * 5;
     target.dataset.mag = '1';
     target.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px)`;
   }
 });
 
-// Navigation: Wheel, Touch, Keyboard, Dots
-window.addEventListener(
-  'wheel',
-  (e) => {
-    if (document.querySelector('.modal-backdrop.is-open')) return;
-    scrollProgress = Math.max(0, Math.min(3, scrollProgress + e.deltaY * 0.0014));
-    world.setProgress(scrollProgress);
-  },
-  { passive: true }
-);
-
-let touchStartY = 0;
-window.addEventListener(
-  'touchstart',
-  (e) => {
-    touchStartY = e.touches[0].clientY;
-  },
-  { passive: true }
-);
-
-window.addEventListener(
-  'touchmove',
-  (e) => {
-    if (document.querySelector('.modal-backdrop.is-open')) return;
-    const dy = touchStartY - e.touches[0].clientY;
-    touchStartY = e.touches[0].clientY;
-    scrollProgress = Math.max(0, Math.min(3, scrollProgress + dy * 0.004));
-    world.setProgress(scrollProgress);
-  },
-  { passive: true }
-);
-
+// Click-to-shockwave on empty canvas space
 window.addEventListener('pointerdown', (e) => {
   const target = e.target as HTMLElement | null;
   if (document.querySelector('.modal-backdrop.is-open')) return;
@@ -216,57 +244,30 @@ window.addEventListener('pointerdown', (e) => {
   audioEngine.playChime(440);
 });
 
-window.addEventListener('keydown', (e) => {
-  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
-    e.preventDefault();
-    toggleCmdPalette();
-    return;
-  }
-  if (e.key === '/' && !document.querySelector('.modal-backdrop.is-open')) {
-    e.preventDefault();
-    toggleCmdPalette();
-    return;
-  }
-  if (document.getElementById('modal-cmd')?.classList.contains('is-open')) {
-    if (e.key === 'Escape') closeAllModals();
-    return;
-  }
-  if (e.key === 'ArrowDown' || e.key === 'PageDown') {
-    scrollProgress = Math.min(3, Math.round(scrollProgress) + 1);
-    world.setProgress(scrollProgress);
-  } else if (e.key === 'ArrowUp' || e.key === 'PageUp') {
-    scrollProgress = Math.max(0, Math.round(scrollProgress) - 1);
-    world.setProgress(scrollProgress);
-  } else if (e.key === 'Escape') {
-    closeAllModals();
-  }
-});
-
-function goToStage(stageIndex: number) {
-  audioEngine.playChime(500 + stageIndex * 60);
-  scrollProgress = stageIndex;
-  world.setProgress(stageIndex);
+// Smooth section jumping
+function scrollToChapter(idx: number) {
+  audioEngine.playChime(500 + idx * 55);
+  chapters[idx]?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
 dots.forEach((dot) => {
-  dot.addEventListener('click', () => goToStage(Number(dot.dataset.goto ?? 0)));
+  dot.addEventListener('click', () => scrollToChapter(Number(dot.dataset.goto ?? 0)));
 });
 
-document.getElementById('brand-home')?.addEventListener('click', () => goToStage(0));
-document.getElementById('btn-hero-work')?.addEventListener('click', () => goToStage(1));
-scrollHint.addEventListener('click', () =>
-  goToStage(lastActiveStage === 3 ? 0 : Math.min(3, lastActiveStage + 1))
-);
+document.getElementById('brand-home')?.addEventListener('click', () => scrollToChapter(0));
+document.getElementById('btn-hero-work')?.addEventListener('click', () => scrollToChapter(1));
+document.getElementById('btn-nav-work')?.addEventListener('click', () => scrollToChapter(1));
+document.getElementById('btn-open-archive')?.addEventListener('click', () => openModal('modal-work'));
 
 // Sound Toggle
 const btnSound = document.getElementById('btn-sound') as HTMLButtonElement;
 btnSound.addEventListener('click', () => {
   const active = audioEngine.toggle();
-  btnSound.textContent = active ? 'SOUND: ON' : 'SOUND: OFF';
+  btnSound.textContent = active ? 'SOUND: ON' : 'SOUND';
   btnSound.setAttribute('aria-pressed', String(active));
 });
 
-// Shader Mode Selector
+// Shader Atmosphere Mode Switcher
 const selectorButtons = Array.from(
   document.querySelectorAll<HTMLButtonElement>('#looking-for-list .selector-item')
 );
@@ -282,6 +283,7 @@ selectorButtons.forEach((btn) => {
 });
 
 document.getElementById('btn-randomize-lab')?.addEventListener('click', () => {
+  world.triggerShockwave(0, 0);
   world.triggerMutate();
   audioEngine.playChime(700);
 });
@@ -319,7 +321,7 @@ function closeAllModals() {
 
 function openCaseStudy(project: PortfolioProject) {
   (document.getElementById('case-meta') as HTMLElement).textContent =
-    `${project.category} // ${project.year}`;
+    `${project.index} // ${project.category} · ${project.year}`;
   (document.getElementById('case-title') as HTMLElement).textContent = project.title;
   (document.getElementById('case-summary') as HTMLElement).textContent = project.summary;
   (document.getElementById('case-impact') as HTMLElement).textContent = `✦ ${project.impact}`;
@@ -333,7 +335,7 @@ function openCaseStudy(project: PortfolioProject) {
   const liveLink = document.getElementById('case-live-link') as HTMLAnchorElement;
   if (project.liveUrl) {
     liveLink.href = project.liveUrl;
-    liveLink.style.display = 'inline-block';
+    liveLink.style.display = 'inline-flex';
   } else {
     liveLink.style.display = 'none';
   }
@@ -341,15 +343,10 @@ function openCaseStudy(project: PortfolioProject) {
   openModal('modal-case');
 }
 
-document.getElementById('btn-open-case')?.addEventListener('click', () => {
-  openCaseStudy(activeProject);
-});
 document.getElementById('case-inquire')?.addEventListener('click', () => {
   closeAllModals();
   openModal('modal-contact');
 });
-
-document.getElementById('btn-work')?.addEventListener('click', () => openModal('modal-work'));
 document.getElementById('btn-contact')?.addEventListener('click', () => openModal('modal-contact'));
 document
   .getElementById('btn-hero-contact')
@@ -368,7 +365,28 @@ document.querySelectorAll<HTMLElement>('.modal-backdrop').forEach((backdrop) => 
   });
 });
 
-// Contact form (Web3Forms API when key is set, else smart mailto draft fallback)
+// Keyboard shortcuts
+window.addEventListener('keydown', (e) => {
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+    e.preventDefault();
+    toggleCmdPalette();
+    return;
+  }
+  if (
+    e.key === '/' &&
+    !document.querySelector('.modal-backdrop.is-open') &&
+    !(e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement)
+  ) {
+    e.preventDefault();
+    toggleCmdPalette();
+    return;
+  }
+  if (e.key === 'Escape') {
+    closeAllModals();
+  }
+});
+
+// Contact form (Web3Forms when key is configured, instant mailto fallback otherwise)
 const contactForm = document.getElementById('contact-form') as HTMLFormElement;
 const formStatus = document.getElementById('form-status') as HTMLElement;
 const contactSubmit = document.getElementById('contact-submit') as HTMLButtonElement;
@@ -397,7 +415,7 @@ contactForm?.addEventListener('submit', async (e) => {
       });
       const json = await res.json();
       if (json.success) {
-        formStatus.textContent = '✓ SENT DIRECTLY TO SUMAN (sumkan2000@gmail.com).';
+        formStatus.textContent = `✓ SENT DIRECTLY TO ${PORTFOLIO_OWNER.email}.`;
         audioEngine.playChime(780);
         contactForm.reset();
         setTimeout(() => {
@@ -415,7 +433,6 @@ contactForm?.addEventListener('submit', async (e) => {
     return;
   }
 
-  // Instant mailto fallback so it works out-of-the-box with zero config
   const mailtoUrl = `mailto:${PORTFOLIO_OWNER.email}?subject=${encodeURIComponent(
     `Portfolio Inquiry from ${name}`
   )}&body=${encodeURIComponent(`From: ${name} (${email})\n\n${message}`)}`;
@@ -437,17 +454,17 @@ interface CmdAction {
 }
 
 const cmdActions: CmdAction[] = [
-  { label: 'Go to Hero (Intro)', category: 'NAV', run: () => goToStage(0) },
-  { label: 'Go to Selected Work (// WORK)', category: 'NAV', run: () => goToStage(1) },
-  { label: 'Go to Tech Stack & Lab', category: 'NAV', run: () => goToStage(2) },
-  { label: 'Go to Collaborate / Contact', category: 'NAV', run: () => goToStage(3) },
+  { label: 'Scroll to Hero (Intro)', category: 'NAV', run: () => scrollToChapter(0) },
+  { label: 'Scroll to Featured Work', category: 'NAV', run: () => scrollToChapter(1) },
+  { label: 'Scroll to Craft & Capabilities', category: 'NAV', run: () => scrollToChapter(2) },
+  { label: 'Scroll to Collaborate / Contact', category: 'NAV', run: () => scrollToChapter(3) },
   ...PORTFOLIO_PROJECTS.map((p) => ({
     label: `Open Project: ${p.title}`,
     category: 'PROJECT',
     run: () => openCaseStudy(p),
   })),
   ...PALETTE_PRESETS.map((preset, idx) => ({
-    label: `Shader Mode: ${preset.name}`,
+    label: `Atmosphere Mode: ${preset.name}`,
     category: 'SHADER',
     run: () => {
       selectorButtons.forEach((b) => b.classList.remove('is-selected'));
@@ -506,10 +523,7 @@ function renderCmdList(query = '') {
     .join('');
 
   cmdList.querySelectorAll<HTMLButtonElement>('[data-cmd-idx]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const idx = Number(btn.dataset.cmdIdx ?? 0);
-      executeCmd(idx);
-    });
+    btn.addEventListener('click', () => executeCmd(Number(btn.dataset.cmdIdx ?? 0)));
   });
 }
 
@@ -524,8 +538,7 @@ function executeCmd(idx: number) {
 function toggleCmdPalette() {
   const modal = document.getElementById('modal-cmd');
   if (!modal) return;
-  const isOpen = modal.classList.contains('is-open');
-  if (isOpen) {
+  if (modal.classList.contains('is-open')) {
     closeAllModals();
   } else {
     closeAllModals();
@@ -537,7 +550,6 @@ function toggleCmdPalette() {
 }
 
 document.getElementById('btn-cmd')?.addEventListener('click', toggleCmdPalette);
-
 cmdInput?.addEventListener('input', () => renderCmdList(cmdInput.value));
 cmdInput?.addEventListener('keydown', (e) => {
   if (e.key === 'ArrowDown') {

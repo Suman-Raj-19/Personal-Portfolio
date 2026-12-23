@@ -54,7 +54,7 @@
 
           <h1 class="display-title reveal" data-speed="0.04">
             <span class="title-line">SUMAN</span>
-            <span class="title-line title-line--italic">RAJ</span>
+            <span class="title-line title-line--accent">RAJ</span>
           </h1>
 
           <div class="hero-bottom-grid reveal" data-speed="0.08">
@@ -101,18 +101,28 @@
         </div>
       </section>
 
-      <!-- Section 02: Selected Work (Staggered Editorial Glass Cards) -->
-      <section class="chapter chapter--work" id="section-1" data-chapter="1">
-        <div class="section-inner">
-          <header class="section-header reveal" data-speed="0.05">
-            <div class="mono-tag">02 // SELECTED ARCHIVE</div>
-            <h2 class="section-title">FEATURED <span class="italic-accent">Work</span></h2>
-            <p class="section-sub">
-              Real shipped systems spanning real-time WebRTC DSP, civic-tech full-stack platforms, creative coding, and air-gap acoustic transfer.
-            </p>
-          </header>
+      <!-- Section 02: Pinned 3D Diagonal Helical Project Carousel (Bottom-Right -> Center -> Upper-Left) -->
+      <section class="carousel-track" id="section-1" data-chapter="1">
+        <div class="carousel-sticky">
+          <!-- Left Persistent Menu (matches reel layout) -->
+          <aside class="carousel-hud-left">
+            <div class="mono-tag">02 // SELECTED WORK</div>
+            <h2 class="carousel-hud-title">FEATURED<br />PROJECTS</h2>
+            <div class="carousel-menu" id="carousel-menu"></div>
+            <button class="pill-btn pill-btn--sm" id="btn-carousel-all">VIEW ALL PROJECTS</button>
+          </aside>
 
-          <div class="staggered-grid" id="work-cards-grid"></div>
+          <!-- 3D Curved Diagonal Carousel Stage -->
+          <div class="carousel-stage" id="carousel-stage"></div>
+
+          <!-- Compact Counter & Scroll Hint inside sticky stage -->
+          <div class="carousel-progress-rail">
+            <span id="carousel-active-num">01</span>
+            <div class="carousel-rail-track">
+              <div class="carousel-rail-fill" id="carousel-rail-fill"></div>
+            </div>
+            <span>04</span>
+          </div>
         </div>
       </section>
 

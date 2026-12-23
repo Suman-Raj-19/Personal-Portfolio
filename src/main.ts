@@ -12,45 +12,98 @@ import { PALETTE_PRESETS, WebGLWorld } from './world';
 const canvas = document.getElementById('webgl-canvas') as HTMLCanvasElement;
 const header = document.getElementById('hud-header') as HTMLElement;
 const dots = Array.from(document.querySelectorAll<HTMLButtonElement>('.dot'));
-const chapters = Array.from(document.querySelectorAll<HTMLElement>('.chapter'));
+const chapters = Array.from(document.querySelectorAll<HTMLElement>('[data-chapter]'));
 const hudCoords = document.getElementById('hud-coords') as HTMLElement;
 const chapterCounter = document.getElementById('chapter-counter') as HTMLElement;
 const topProgress = document.getElementById('top-progress') as HTMLElement;
 
 let lastActiveStage = -1;
 
-// Render Staggered 3D Editorial Project Cards in Section 02
-const workCardsGrid = document.getElementById('work-cards-grid') as HTMLElement;
-workCardsGrid.innerHTML = PORTFOLIO_PROJECTS.map(
-  (p, idx) => `
-  <article class="project-card spotlight-card reveal" data-speed="${idx % 2 === 0 ? '0.045' : '-0.045'}" data-tilt data-case-id="${p.id}">
-    <div class="card-corner card-corner--tl">+</div>
-    <div class="card-corner card-corner--br">+</div>
-    <div class="project-card-top">
-      <span class="project-card-idx">${p.index} // ${p.year}</span>
+// Unique iridescent glass tint for each project card (matching reel carousel aesthetic)
+const CARD_TINTS = [
+  {
+    a: 'rgba(56, 189, 248, 0.18)',
+    b: 'rgba(16, 185, 129, 0.14)',
+    glow: 'rgba(56, 189, 248, 0.16)',
+    accent: '#7dd3fc',
+  },
+  {
+    a: 'rgba(245, 158, 11, 0.18)',
+    b: 'rgba(217, 70, 239, 0.13)',
+    glow: 'rgba(245, 208, 138, 0.18)',
+    accent: '#fcd34d',
+  },
+  {
+    a: 'rgba(139, 92, 246, 0.2)',
+    b: 'rgba(236, 72, 153, 0.14)',
+    glow: 'rgba(167, 139, 250, 0.2)',
+    accent: '#d8b4fe',
+  },
+  {
+    a: 'rgba(244, 63, 94, 0.18)',
+    b: 'rgba(56, 189, 248, 0.14)',
+    glow: 'rgba(244, 63, 94, 0.16)',
+    accent: '#fda4af',
+  },
+];
+
+// Render 3D Helical Diagonal Carousel Cards (Bottom-Right -> Center -> Upper-Left)
+const carouselStage = document.getElementById('carousel-stage') as HTMLElement;
+const carouselMenu = document.getElementById('carousel-menu') as HTMLElement;
+const carouselTrack = document.getElementById('section-1') as HTMLElement;
+const carouselActiveNum = document.getElementById('carousel-active-num') as HTMLElement;
+const carouselRailFill = document.getElementById('carousel-rail-fill') as HTMLElement;
+
+carouselStage.innerHTML = PORTFOLIO_PROJECTS.map((p, idx) => {
+  const t = CARD_TINTS[idx % CARD_TINTS.length];
+  return `
+  <article
+    class="helix-card spotlight-card"
+    data-helix-idx="${idx}"
+    style="--tint-a:${t.a}; --tint-b:${t.b}; --tint-glow:${t.glow}; --tint-accent:${t.accent};"
+  >
+    <div class="helix-card-top">
+      <span class="helix-card-emblem">${p.index} // ${p.year}</span>
       <span>${p.category}</span>
     </div>
-    <h3 class="project-card-title">${p.title}</h3>
-    <p class="project-card-summary">${p.summary}</p>
-    <div class="project-card-impact">✦ ${p.impact}</div>
-    <div class="proj-stack">
-      ${p.stack.map((s) => `<span class="stack-chip">${s}</span>`).join('')}
+    <div>
+      <h3 class="helix-card-title">${p.title}</h3>
+      <p class="helix-card-summary" style="margin-top:12px">${p.summary}</p>
     </div>
-    <div class="project-card-footer">
-      <button class="pill-btn pill-btn--accent pill-btn--sm" data-open-case="${p.id}">
-        CASE STUDY →
-      </button>
-      <a class="pill-btn pill-btn--sm" href="${p.repoUrl}" target="_blank" rel="noreferrer" style="text-decoration: none">
-        GITHUB ↗
-      </a>
-      ${
-        p.liveUrl
-          ? `<a class="pill-btn pill-btn--sm" href="${p.liveUrl}" target="_blank" rel="noreferrer" style="text-decoration: none">LIVE ↗</a>`
-          : ''
-      }
+    <div class="helix-card-impact">✦ ${p.impact}</div>
+    <div class="helix-card-footer">
+      <div class="proj-stack">
+        ${p.stack.map((s) => `<span class="stack-chip">${s}</span>`).join('')}
+      </div>
+      <div class="helix-card-actions">
+        <button class="pill-btn pill-btn--accent pill-btn--sm" data-open-case="${p.id}">
+          CASE STUDY →
+        </button>
+        <a class="pill-btn pill-btn--sm" href="${p.repoUrl}" target="_blank" rel="noreferrer" style="text-decoration: none">
+          GITHUB ↗
+        </a>
+        ${
+          p.liveUrl
+            ? `<a class="pill-btn pill-btn--sm" href="${p.liveUrl}" target="_blank" rel="noreferrer" style="text-decoration: none">LIVE ↗</a>`
+            : ''
+        }
+      </div>
     </div>
-  </article>`
+  </article>`;
+}).join('');
+
+carouselMenu.innerHTML = PORTFOLIO_PROJECTS.map(
+  (p, idx) => `
+  <button class="carousel-menu-btn ${idx === 0 ? 'is-active' : ''}" data-carousel-jump="${idx}">
+    <span class="selector-idx">${p.index}</span>
+    <span>${p.title}</span>
+  </button>`
 ).join('');
+
+const helixCards = Array.from(document.querySelectorAll<HTMLElement>('.helix-card'));
+const carouselMenuBtns = Array.from(
+  document.querySelectorAll<HTMLButtonElement>('[data-carousel-jump]')
+);
 
 // Populate Work Modal Grid
 const modalWorkGrid = document.getElementById('modal-work-grid') as HTMLElement;
@@ -86,11 +139,26 @@ socialRow.innerHTML = PORTFOLIO_OWNER.socials
   .join('');
 
 // Wire Project Card clicks
-workCardsGrid.querySelectorAll<HTMLButtonElement>('[data-open-case]').forEach((btn) => {
+carouselStage.querySelectorAll<HTMLButtonElement>('[data-open-case]').forEach((btn) => {
   btn.addEventListener('click', (e) => {
     e.stopPropagation();
     const found = PORTFOLIO_PROJECTS.find((p) => p.id === btn.dataset.openCase);
     if (found) openCaseStudy(found);
+  });
+});
+
+document.getElementById('btn-carousel-all')?.addEventListener('click', () => {
+  openModal('modal-work');
+});
+
+carouselMenuBtns.forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const idx = Number(btn.dataset.carouselJump ?? 0);
+    const trackTop = carouselTrack.offsetTop;
+    const scrollable = Math.max(1, carouselTrack.offsetHeight - window.innerHeight);
+    const targetY = trackTop + (idx / Math.max(1, PORTFOLIO_PROJECTS.length - 1)) * scrollable;
+    window.scrollTo({ top: targetY, behavior: 'smooth' });
+    audioEngine.playChime(520 + idx * 50);
   });
 });
 
@@ -140,11 +208,64 @@ requestAnimationFrame(() => {
     .forEach((el) => el.classList.add('is-in'));
 });
 
+// Continuous 3D Helical Diagonal Carousel loop (bottom-right -> center -> upper-left)
+let targetCarouselP = 0;
+let smoothCarouselP = 0;
+let lastSmoothP = 0;
+
+function updateCarouselTargets() {
+  const rect = carouselTrack.getBoundingClientRect();
+  const scrollable = Math.max(1, rect.height - window.innerHeight);
+  const raw = Math.min(1, Math.max(0, -rect.top / scrollable));
+  targetCarouselP = raw * (PORTFOLIO_PROJECTS.length - 1);
+}
+
+function tickHelixCarousel() {
+  smoothCarouselP += (targetCarouselP - smoothCarouselP) * 0.1;
+  const vel = Math.min(18, Math.abs(smoothCarouselP - lastSmoothP) * 320);
+  lastSmoothP = smoothCarouselP;
+
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const activeIdx = Math.round(smoothCarouselP);
+
+  helixCards.forEach((card, i) => {
+    const d = i - smoothCarouselP; // >0 bottom-right incoming, 0 center, <0 upper-left outgoing
+    const absD = Math.abs(d);
+
+    // Curved helical diagonal path from bottom-right -> center -> top-left
+    const tx = d * Math.min(vw * 0.56, 680);
+    const ty = d * vh * 0.34 - Math.pow(Math.min(absD, 2), 2) * 18;
+    const tz = -absD * 190;
+    const rotY = Math.max(-42, Math.min(42, -d * 30));
+    const rotX = Math.max(-12, Math.min(12, d * 6));
+    const rotZ = Math.max(-6, Math.min(6, d * 2.5));
+    const scale = Math.max(0.68, 1 - absD * 0.14);
+    const opacity = Math.max(0, 1 - Math.max(0, absD - 0.15) * 0.78);
+
+    card.style.transform = `translate(-50%, -50%) translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, ${tz.toFixed(1)}px) rotateY(${rotY.toFixed(2)}deg) rotateX(${rotX.toFixed(2)}deg) rotateZ(${rotZ.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
+    card.style.opacity = opacity.toFixed(3);
+    card.style.zIndex = String(Math.round(100 - absD * 20));
+    card.style.pointerEvents = absD < 0.45 ? 'auto' : 'none';
+    card.style.setProperty('--echo', `${vel.toFixed(1)}px`);
+  });
+
+  carouselMenuBtns.forEach((btn, i) => {
+    btn.classList.toggle('is-active', i === activeIdx);
+  });
+  carouselActiveNum.textContent = `0${activeIdx + 1}`;
+  carouselRailFill.style.height = `${((smoothCarouselP + 1) / PORTFOLIO_PROJECTS.length) * 100}%`;
+
+  requestAnimationFrame(tickHelixCarousel);
+}
+tickHelixCarousel();
+
 function updateScrollSync() {
   const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
   const ratio = Math.min(1, Math.max(0, window.scrollY / maxScroll));
   world.setProgress(ratio * 3);
   header.classList.toggle('is-scrolled', window.scrollY > 36);
+  updateCarouselTargets();
 
   // Per-element vertical parallax depth
   const vh = window.innerHeight;

@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SUMAN RAJ — Full-Stack · AI/ML · Frontend Portfolio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Silkscreen:wght@400;700&family=Space+Grotesk:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <canvas id="webgl-canvas"></canvas>
+
+    <!-- Atmospheric overlays -->
+    <div class="vignette"></div>
+    <div class="scanlines"></div>
+    <div class="top-progress" id="top-progress"></div>
+
+    <!-- Custom Magnetic Cursor -->
+    <div class="cursor-dot" id="cursor-dot" aria-hidden="true"></div>
+    <div class="cursor-ring" id="cursor-ring" aria-hidden="true"></div>
+
+    <!-- Persistent Top Header -->
+    <header class="hud-header">
+      <button class="brand-mark" id="brand-home" aria-label="Scroll to top">
+        <span class="brand-pixel">SUMAN</span>
+        <span class="brand-sub">// SUMAN-RAJ-19</span>
+      </button>
+
+      <div class="hud-meta">
+        <span class="live-dot"></span>
+        <span id="hud-coords">Z: 00.00 // WEBGL2: 60FPS</span>
+      </div>
+
+      <nav class="hud-nav">
+        <button class="pill-btn pill-btn--sm" id="btn-cmd" title="Command Palette (Cmd+K)">⌘K</button>
+        <button class="pill-btn pill-btn--sm" id="btn-sound" aria-pressed="false">SOUND: OFF</button>
+        <button class="pill-btn" id="btn-work">WORK</button>
+        <button class="pill-btn pill-btn--accent" id="btn-contact">CONTACT</button>
+      </nav>
+    </header>
+
+    <!-- Central Reticle -->
+    <div class="reticle" id="reticle" aria-hidden="true">
+      <div class="reticle-ring"></div>
+      <div class="reticle-crosshair"></div>
+      <span class="reticle-label" id="reticle-label">WORK // 02</span>
+    </div>
+
+    <!-- Scroll-driven Portfolio Stages -->
+    <main class="hud-stages">
+      <!-- Stage 0: Hero -->
+      <section class="stage stage--active" data-stage="0">
+        <div class="glass-card hero-card">
+          <div class="availability-pill">
+            <span class="live-dot"></span>
+            <span>HARDWORKING · INNOVATION-DRIVEN</span>
+          </div>
+          <h1 class="hero-title">SUMAN RAJ</h1>
+          <div class="hero-role">FULL-STACK · AI / ML · FRONTEND ENGINEER</div>
+          <p class="hero-desc">
+            Hardworking builder obsessed with new innovation — engineering everything from full-stack &amp; AI/ML systems to zero-network acoustic modems, WebRTC DSP audio, and 3D WebGL interfaces.
+          </p>
+          <div class="hero-actions">
+            <button class="pill-btn pill-btn--accent" id="btn-hero-work">EXPLORE WORK →</button>
+            <button class="pill-btn" id="btn-hero-contact">HIRE ME</button>
+          </div>
+        </div>
+
+        <div class="portal-badge">
+          <span class="portal-line"></span>
+          <span class="portal-text">SCROLL // DIVE IN</span>
+        </div>
+
+        <div class="selector-panel">
+          <div class="selector-title">EXPERIENCE MODE // SHADER</div>
+          <div class="selector-list" id="looking-for-list">
+            <button class="selector-item is-selected" data-preset="0">
+              <span class="selector-idx">01</span>
+              <span>COSMIC HELIX</span>
+            </button>
+            <button class="selector-item" data-preset="1">
+              <span class="selector-idx">02</span>
+              <span>CYBER MATRIX</span>
+            </button>
+            <button class="selector-item" data-preset="2">
+              <span class="selector-idx">03</span>
+              <span>SOLAR FLARE</span>
+            </button>
+            <button class="selector-item" data-preset="3">
+              <span class="selector-idx">04</span>
+              <span>MONOCHROME LAB</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Stage 1: // SELECTED WORK inside Mosaic Tunnel -->
+      <section class="stage" data-stage="1">
+        <div class="lab-left">
+          <div class="mono-tag">FEATURED CASE STUDIES</div>
+          <h2 class="lab-title">// WORK</h2>
+          <p class="lab-copy">
+            Select a project below to inspect architecture, shader pipeline, and measurable product impact.
+          </p>
+          <div class="project-switcher" id="project-switcher"></div>
+        </div>
+
+        <div class="glass-card lab-right" id="active-project-card">
+          <div class="card-eyebrow" id="proj-category">WEBGL / 3D PRODUCT</div>
+          <h3 class="proj-title" id="proj-title">AETHER CHRONO</h3>
+          <p class="proj-summary" id="proj-summary"></p>
+          <div class="proj-impact" id="proj-impact"></div>
+          <div class="proj-stack" id="proj-stack"></div>
+          <button class="pill-btn pill-btn--accent pill-btn--sm" id="btn-open-case">
+            OPEN CASE STUDY →
+          </button>
+        </div>
+      </section>
+
+      <!-- Stage 2: // TECH STACK & SHADER LAB -->
+      <section class="stage" data-stage="2">
+        <div class="glass-card stack-card">
+          <div class="card-eyebrow">SYS.03 // ENGINEERING ARSENAL</div>
+          <h2 class="stage-heading">TECH STACK &amp; SHADER LAB</h2>
+          <div class="skills-grid" id="skills-grid"></div>
+          <div class="stack-actions">
+            <button class="pill-btn pill-btn--sm" id="btn-randomize-lab">MUTATE 3D FIELD ✦</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Stage 3: // COLLABORATE Finale -->
+      <section class="stage" data-stage="3">
+        <div class="glass-card finale-card">
+          <div class="card-eyebrow">SYS.04 // LET'S COLLABORATE</div>
+          <h2 class="stage-heading">BUILD SOMETHING UNFORGETTABLE</h2>
+          <p class="hero-desc">
+            Looking for a creative developer to build an interactive launch site, 3D product experience, or design system?
+          </p>
+          <div class="finale-actions">
+            <button class="pill-btn pill-btn--accent" id="btn-finale-contact">SEND TRANSMISSION</button>
+            <button class="pill-btn" id="btn-copy-email">COPY EMAIL</button>
+          </div>
+          <div class="social-row" id="social-row"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Progress & Chapter Dots -->
+    <footer class="hud-footer">
+      <div class="scroll-hint" id="scroll-hint">SCROLL TO EXPLORE ↓</div>
+      <div class="chapter-dots" id="chapter-dots">
+        <button class="dot is-active" data-goto="0" aria-label="Intro"></button>
+        <button class="dot" data-goto="1" aria-label="Selected Work"></button>
+        <button class="dot" data-goto="2" aria-label="Tech Stack"></button>
+        <button class="dot" data-goto="3" aria-label="Contact"></button>
+      </div>
+      <div class="chapter-counter" id="chapter-counter">01 / 04</div>
+    </footer>
+
+    <!-- WORK Archive Modal -->
+    <div class="modal-backdrop" id="modal-work" aria-hidden="true">
+      <div class="modal-panel glass-card">
+        <div class="modal-header">
+          <div>
+            <div class="card-eyebrow">COMPLETE ARCHIVE // 2025–2027</div>
+            <h2 class="modal-title">SELECTED PROJECTS</h2>
+          </div>
+          <button class="pill-btn pill-btn--sm" data-close-modal="modal-work">CLOSE ✕</button>
+        </div>
+        <div class="work-grid" id="modal-work-grid"></div>
+      </div>
+    </div>
+
+    <!-- CASE STUDY Detail Modal -->
+    <div class="modal-backdrop" id="modal-case" aria-hidden="true">
+      <div class="modal-panel glass-card modal-panel--narrow">
+        <div class="modal-header">
+          <div>
+            <div class="card-eyebrow" id="case-meta">CASE STUDY</div>
+            <h2 class="modal-title" id="case-title">PROJECT</h2>
+          </div>
+          <button class="pill-btn pill-btn--sm" data-close-modal="modal-case">CLOSE ✕</button>
+        </div>
+        <p class="hero-desc" id="case-summary" style="margin-bottom: 16px"></p>
+        <div class="proj-impact" id="case-impact" style="margin-bottom: 16px"></div>
+        <div class="proj-stack" id="case-stack" style="margin-bottom: 20px"></div>
+        <div class="finale-actions" style="justify-content: flex-start; margin-top: 0">
+          <a class="pill-btn pill-btn--accent" id="case-repo-link" href="https://github.com/Suman-Raj-19" target="_blank" rel="noreferrer" style="text-decoration: none">
+            VIEW ON GITHUB ↗
+          </a>
+          <a class="pill-btn" id="case-live-link" href="#" target="_blank" rel="noreferrer" style="text-decoration: none; display: none">
+            LIVE DEMO ↗
+          </a>
+          <button class="pill-btn" id="case-inquire">
+            COLLABORATE →
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- CONTACT Modal -->
+    <div class="modal-backdrop" id="modal-contact" aria-hidden="true">
+      <div class="modal-panel glass-card modal-panel--narrow">
+        <div class="modal-header">
+          <div>
+            <div class="card-eyebrow">DIRECT TRANSMISSION // SUMAN RAJ</div>
+            <h2 class="modal-title">START A PROJECT</h2>
+          </div>
+          <button class="pill-btn pill-btn--sm" data-close-modal="modal-contact">CLOSE ✕</button>
+        </div>
+        <form class="contact-form" id="contact-form">
+          <label class="field">
+            <span>YOUR NAME</span>
+            <input type="text" name="name" required placeholder="Alex Mercer" />
+          </label>
+          <label class="field">
+            <span>EMAIL ADDRESS</span>
+            <input type="email" name="email" required placeholder="alex@company.com" />
+          </label>
+          <label class="field">
+            <span>PROJECT SCOPE / TIMELINE</span>
+            <textarea name="message" rows="3" required placeholder="Full-stack app, AI/ML system, WebGL experience..."></textarea>
+          </label>
+          <button type="submit" class="pill-btn pill-btn--accent" id="contact-submit">
+            TRANSMIT BRIEF →
+          </button>
+          <div class="form-status" id="form-status"></div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Command Palette (Cmd+K) -->
+    <div class="modal-backdrop" id="modal-cmd" aria-hidden="true">
+      <div class="cmd-panel glass-card">
+        <div class="cmd-input-row">
+          <span class="cmd-prompt">&gt;_</span>
+          <input
+            type="text"
+            id="cmd-input"
+            placeholder="Type a command, project, or section (e.g. PocketMic, email, solar)..."
+            autocomplete="off"
+          />
+          <span class="cmd-esc">ESC</span>
+        </div>
+        <div class="cmd-list" id="cmd-list"></div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

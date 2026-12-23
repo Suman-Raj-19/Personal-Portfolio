@@ -522,14 +522,14 @@ body {
   left: 36px;
   top: 50%;
   transform: translateY(-50%);
-  max-width: 370px;
+  max-width: 360px;
   padding: 22px 24px;
-  border-radius: 20px;
-  background: rgba(6, 8, 16, 0.72);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  border-radius: 22px;
+  background: linear-gradient(145deg, rgba(24, 16, 48, 0.34), rgba(10, 22, 42, 0.24));
+  backdrop-filter: blur(16px) saturate(160%);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  border: 1px solid rgba(167, 139, 250, 0.24);
+  box-shadow: 0 16px 40px rgba(8, 6, 24, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.14);
 }
 
 .mono-tag {
@@ -545,6 +545,11 @@ body {
   font-weight: 700;
   letter-spacing: 0.04em;
   margin-bottom: 10px;
+  background: linear-gradient(120deg, #ffffff 15%, #a5f3fc 58%, #d8b4fe 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: 0 0 24px rgba(167, 139, 250, 0.28);
 }
 
 .lab-copy {
@@ -565,12 +570,15 @@ body {
   right: 36px;
   top: 50%;
   transform: translateY(-50%);
-  width: 350px;
+  width: 345px;
   display: none;
   flex-direction: column;
   gap: 12px;
-  background: rgba(6, 8, 16, 0.8);
-  border-color: rgba(124, 246, 255, 0.24);
+  background: linear-gradient(145deg, rgba(16, 24, 48, 0.36), rgba(28, 14, 48, 0.28));
+  backdrop-filter: blur(18px) saturate(165%);
+  -webkit-backdrop-filter: blur(18px) saturate(165%);
+  border-color: rgba(124, 246, 255, 0.26);
+  box-shadow: 0 16px 40px rgba(8, 6, 24, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.14);
 }
 
 @media (min-width: 960px) {
@@ -580,8 +588,12 @@ body {
 }
 
 .proj-title {
-  font-size: 1.35rem;
+  font-size: 1.38rem;
   letter-spacing: 0.04em;
+  background: linear-gradient(120deg, #ffffff 20%, #a5f3fc 65%, #e9d5ff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 .proj-summary {

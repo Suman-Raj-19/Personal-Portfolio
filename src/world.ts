@@ -389,13 +389,13 @@ export class WebGLWorld {
     this.crystalMat.uniforms.uOpacity.value =
       0.42 + Math.exp(-Math.pow(this.currentProgress - 2.0, 2) * 1.8) * 0.45;
 
-    // Keep Stage 1 (// WORK) moody so project cards stay crisp and high-contrast
+    // Soften center flare on Stage 1 so the luminous core blends gently with the translucent cards
     const stage1Weight = Math.exp(-Math.pow(this.currentProgress - 1.0, 2) * 2.2);
     const flarePeak =
-      stage1Weight * 0.34 +
-      Math.exp(-Math.pow(this.currentProgress - 2.0, 2) * 1.6) * 0.72 +
-      0.18;
-    this.bloomPass.strength = 0.54 - stage1Weight * 0.16;
+      stage1Weight * 0.18 +
+      Math.exp(-Math.pow(this.currentProgress - 2.0, 2) * 1.6) * 0.68 +
+      0.16;
+    this.bloomPass.strength = 0.54 - stage1Weight * 0.18;
     this.flareMat.uniforms.uTime.value = elapsed;
     this.flareMat.uniforms.uIntensity.value = flarePeak;
     this.flareMat.uniforms.uMouse.value.copy(this.mouse);

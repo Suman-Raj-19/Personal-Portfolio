@@ -36,9 +36,37 @@ export const PORTFOLIO_OWNER = {
     { year: '2026', label: 'Built PocketMic (WebRTC DSP) & SonicModem OS v3.0 (Acoustic FSK/OFDM)' },
     { year: '2026', label: 'Shipped YojanaSetu (Full-Stack Supabase RLS) & Eyes of the Luck (ASCII/ffmpeg)' },
   ],
+  achievements: [
+    {
+      badge: '1ST RUNNER-UP',
+      title: 'Business Idea Challenge (Team Trinetra)',
+      org: 'E-CELL, PW Institute of Innovation',
+      date: '2026',
+    },
+    {
+      badge: 'TOP 10',
+      title: 'Coderush 2.0 Hackathon',
+      org: 'BBDNIT, AKTU',
+      date: '13 Apr 2026',
+    },
+    {
+      badge: 'INTERNSHIP',
+      title: 'Integrated Internship Programme',
+      org: 'SVNIT',
+      date: 'Apr 2026',
+    },
+    {
+      badge: 'HACKATHONS',
+      title: 'Participated in Rift, Flux, Coderush & more',
+      org: 'Organised by PW, Odoo',
+      date: '2026',
+    },
+  ],
+  leetcodeUrl: 'https://leetcode.com/u/N4NQ96qepT/',
   socials: [
     { label: 'GITHUB', url: 'https://github.com/Suman-Raj-19' },
     { label: 'LINKEDIN', url: 'https://www.linkedin.com/in/suman-raj-5a6907380' },
+    { label: 'LEETCODE', url: 'https://leetcode.com/u/N4NQ96qepT/' },
   ],
 };
 

@@ -68,7 +68,34 @@ export function answerVisitorQuery(raw: string): AssistantReply {
     };
   }
 
-  if (q.includes('edu') || q.includes('college') || q.includes('student') || q.includes('year') || q.includes('2025') || q.includes('2029') || q.includes('cs') || q.includes('dsa')) {
+  if (
+    q.includes('achieve') ||
+    q.includes('award') ||
+    q.includes('hackathon') ||
+    q.includes('coderush') ||
+    q.includes('trinetra') ||
+    q.includes('svnit') ||
+    q.includes('odoo') ||
+    q.includes('rift') ||
+    q.includes('flux') ||
+    q.includes('pw')
+  ) {
+    return {
+      text: 'Key Achievements & Experience: 1st Runner-Up at Business Idea Challenge (Team Trinetra, E-CELL PW Institute of Innovation, 2026), Top 10 in Coderush 2.0 Hackathon (BBDNIT, AKTU — 13 Apr 2026), Integrated Internship Programme at SVNIT (Apr 2026), and participated in Rift, Flux, Coderush & more (PW, Odoo).',
+      actionLabel: 'VIEW FEATURED WORK →',
+      actionType: 'scroll-work',
+    };
+  }
+
+  if (q.includes('leetcode') || q.includes('dsa') || q.includes('cp') || q.includes('coding')) {
+    return {
+      text: `Suman practices DSA actively on LeetCode (${PORTFOLIO_OWNER.leetcodeUrl}) alongside core CS subjects: ${PORTFOLIO_OWNER.coreCS.join(', ')}.`,
+      actionLabel: 'VIEW GITHUB REPOS ↗',
+      actionType: 'github',
+    };
+  }
+
+  if (q.includes('edu') || q.includes('college') || q.includes('student') || q.includes('year') || q.includes('2025') || q.includes('2029') || q.includes('cs')) {
     return {
       text: `Suman Raj is a ${PORTFOLIO_OWNER.session} Computer Science student focused on Full-Stack, AI/ML, and Frontend engineering. Core CS fundamentals: ${PORTFOLIO_OWNER.coreCS.join(', ')}.`,
       actionLabel: 'EXPLORE HIS PROJECTS →',

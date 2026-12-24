@@ -186,6 +186,24 @@ if (milestoneList) {
     .join('');
 }
 
+// Populate Achievements & Experience Showcase
+const achievementsGrid = document.getElementById('achievements-grid');
+if (achievementsGrid) {
+  achievementsGrid.innerHTML = PORTFOLIO_OWNER.achievements
+    .map(
+      (a) => `
+      <article class="ach-item">
+        <div class="ach-top">
+          <span class="ach-badge">${a.badge}</span>
+          <span class="ach-date">${a.date}</span>
+        </div>
+        <h3 class="ach-title">${a.title}</h3>
+        <div class="ach-org">${a.org}</div>
+      </article>`
+    )
+    .join('');
+}
+
 // Show Resume button automatically when resumeUrl is configured
 const btnResume = document.getElementById('btn-resume') as HTMLAnchorElement | null;
 if (btnResume && PORTFOLIO_OWNER.resumeUrl) {
@@ -720,6 +738,11 @@ const cmdActions: CmdAction[] = [
     category: 'LINK',
     run: () =>
       window.open('https://www.linkedin.com/in/suman-raj-5a6907380', '_blank', 'noopener'),
+  },
+  {
+    label: 'Open LeetCode Profile',
+    category: 'LINK',
+    run: () => window.open(PORTFOLIO_OWNER.leetcodeUrl, '_blank', 'noopener'),
   },
 ];
 

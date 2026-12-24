@@ -1488,6 +1488,82 @@ body {
   border-radius: 50%;
 }
 
+.gh-card-links {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+
+/* Achievements & Experience Showcase */
+.achievements-card {
+  margin-bottom: 24px;
+}
+
+.achievements-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 10px;
+}
+
+@media (max-width: 780px) {
+  .achievements-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.ach-item {
+  padding: 16px 18px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition: border-color 0.25s ease, transform 0.25s ease;
+}
+
+.ach-item:hover {
+  border-color: rgba(245, 208, 138, 0.42);
+  transform: translateY(-2px);
+}
+
+.ach-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.14em;
+}
+
+.ach-badge {
+  color: var(--gold);
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(245, 208, 138, 0.35);
+  background: rgba(245, 208, 138, 0.09);
+}
+
+.ach-date {
+  color: var(--subtle);
+}
+
+.ach-title {
+  font-size: 0.96rem;
+  font-weight: 500;
+  color: #fff;
+  line-height: 1.35;
+}
+
+.ach-org {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  color: var(--accent);
+}
+
 /* Case Study System Architecture Flow */
 .arch-wrap {
   margin-bottom: 14px;

@@ -1,6 +1,8 @@
 import './style.css';
+import { answerVisitorQuery, AssistantReply } from './assistant';
 import { audioEngine } from './audio';
 import { mountCardArt } from './cardArt';
+import { fetchGitHubTelemetry } from './githubStats';
 import {
   PORTFOLIO_OWNER,
   PORTFOLIO_PROJECTS,
@@ -162,6 +164,62 @@ skillsGrid.innerHTML = SKILL_CLUSTERS.map(
     </div>
   </div>`
 ).join('');
+
+// Populate CS Education (2025-2029) & Core CS Fundamentals
+const coreCsChips = document.getElementById('core-cs-chips');
+if (coreCsChips) {
+  coreCsChips.innerHTML = PORTFOLIO_OWNER.coreCS
+    .map((c) => `<span class="stack-chip">${c}</span>`)
+    .join('');
+}
+
+const milestoneList = document.getElementById('milestone-list');
+if (milestoneList) {
+  milestoneList.innerHTML = PORTFOLIO_OWNER.milestones
+    .map(
+      (m) => `
+      <div class="milestone-row">
+        <span class="milestone-year">${m.year}</span>
+        <span>${m.label}</span>
+      </div>`
+    )
+    .join('');
+}
+
+// Show Resume button automatically when resumeUrl is configured
+const btnResume = document.getElementById('btn-resume') as HTMLAnchorElement | null;
+if (btnResume && PORTFOLIO_OWNER.resumeUrl) {
+  btnResume.href = PORTFOLIO_OWNER.resumeUrl;
+  btnResume.setAttribute('download', 'Suman_Raj_Resume.pdf');
+  btnResume.style.display = 'inline-flex';
+}
+
+// Fetch live GitHub telemetry for @Suman-Raj-19 (with cached fallback)
+void fetchGitHubTelemetry(PORTFOLIO_OWNER.githubUsername).then((stats) => {
+  const reposEl = document.getElementById('gh-repos');
+  const pushEl = document.getElementById('gh-push');
+  const barEl = document.getElementById('gh-lang-bar');
+  const legendEl = document.getElementById('gh-lang-legend');
+  const tagEl = document.getElementById('gh-status-tag');
+  if (reposEl) reposEl.textContent = String(stats.publicRepos);
+  if (pushEl) pushEl.textContent = stats.lastPush;
+  if (tagEl) {
+    tagEl.textContent = `GITHUB TELEMETRY // ${stats.source === 'live' ? 'LIVE' : 'CACHED'}`;
+  }
+  if (barEl) {
+    barEl.innerHTML = stats.languages
+      .map((l) => `<div style="width:${l.pct}%;background:${l.color}" title="${l.name} ${l.pct}%"></div>`)
+      .join('');
+  }
+  if (legendEl) {
+    legendEl.innerHTML = stats.languages
+      .map(
+        (l) =>
+          `<span class="gh-legend-item"><span class="gh-legend-dot" style="background:${l.color}"></span>${l.name} ${l.pct}%</span>`
+      )
+      .join('');
+  }
+});
 
 // Populate Social Links
 const socialRow = document.getElementById('social-row') as HTMLElement;
@@ -481,6 +539,16 @@ function openCaseStudy(project: PortfolioProject) {
     `${project.index} // ${project.category} · ${project.year}`;
   (document.getElementById('case-title') as HTMLElement).textContent = project.title;
   (document.getElementById('case-summary') as HTMLElement).textContent = project.summary;
+  (document.getElementById('case-arch') as HTMLElement).innerHTML = project.architecture
+    .map(
+      (node, idx) =>
+        `<span class="arch-node">${node}</span>${
+          idx < project.architecture.length - 1 ? '<span class="arch-arrow">→</span>' : ''
+        }`
+    )
+    .join('');
+  (document.getElementById('case-challenge') as HTMLElement).textContent =
+    `Key Challenge: ${project.challenge}`;
   (document.getElementById('case-impact') as HTMLElement).textContent = `✦ ${project.impact}`;
   (document.getElementById('case-stack') as HTMLElement).innerHTML = project.stack
     .map((s) => `<span class="stack-chip">${s}</span>`)
@@ -726,4 +794,100 @@ cmdInput?.addEventListener('keydown', (e) => {
   cmdList.querySelectorAll('.cmd-item').forEach((el, idx) => {
     el.classList.toggle('is-active', idx === cmdSelectedIdx);
   });
+});
+
+// FX Lite Mode Toggle (Reduced Motion / Older Laptops)
+const btnFx = document.getElementById('btn-fx') as HTMLButtonElement | null;
+if (btnFx) {
+  let fxOn = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const applyFx = () => {
+    document.body.classList.toggle('is-lite-mode', !fxOn);
+    btnFx.textContent = fxOn ? 'FX: ON' : 'FX: LITE';
+    btnFx.setAttribute('aria-pressed', String(fxOn));
+  };
+  applyFx();
+  btnFx.addEventListener('click', () => {
+    fxOn = !fxOn;
+    applyFx();
+    audioEngine.playChime(fxOn ? 640 : 380);
+  });
+}
+
+// Floating ASK SUMAN AI Assistant
+const aiFab = document.getElementById('ai-fab') as HTMLButtonElement | null;
+const aiDrawer = document.getElementById('ai-drawer') as HTMLElement | null;
+const aiClose = document.getElementById('ai-close') as HTMLButtonElement | null;
+const aiMessages = document.getElementById('ai-messages') as HTMLElement | null;
+const aiForm = document.getElementById('ai-form') as HTMLFormElement | null;
+const aiInput = document.getElementById('ai-input') as HTMLInputElement | null;
+
+function appendAiMessage(role: 'bot' | 'user', text: string, reply?: AssistantReply) {
+  if (!aiMessages) return;
+  const bubble = document.createElement('div');
+  bubble.className = `ai-msg ai-msg--${role}`;
+  bubble.textContent = text;
+
+  if (reply?.actionLabel && reply.actionType) {
+    const act = document.createElement('button');
+    act.type = 'button';
+    act.className = 'ai-msg-action';
+    act.textContent = reply.actionLabel;
+    act.addEventListener('click', () => {
+      toggleAiDrawer(false);
+      if (reply.actionType === 'project' && reply.projectId) {
+        const found = PORTFOLIO_PROJECTS.find((p) => p.id === reply.projectId);
+        if (found) openCaseStudy(found);
+      } else if (reply.actionType === 'contact') {
+        openModal('modal-contact');
+      } else if (reply.actionType === 'github') {
+        window.open('https://github.com/Suman-Raj-19', '_blank', 'noopener');
+      } else if (reply.actionType === 'scroll-work') {
+        scrollToChapter(1);
+      }
+    });
+    bubble.appendChild(document.createElement('br'));
+    bubble.appendChild(act);
+  }
+
+  aiMessages.appendChild(bubble);
+  aiMessages.scrollTop = aiMessages.scrollHeight;
+}
+
+function toggleAiDrawer(force?: boolean) {
+  if (!aiDrawer || !aiFab) return;
+  const next = force ?? !aiDrawer.classList.contains('is-open');
+  aiDrawer.classList.toggle('is-open', next);
+  aiDrawer.setAttribute('aria-hidden', String(!next));
+  aiFab.setAttribute('aria-expanded', String(next));
+  if (next && aiMessages && aiMessages.children.length === 0) {
+    appendAiMessage('bot', answerVisitorQuery('').text);
+  }
+  if (next) setTimeout(() => aiInput?.focus(), 60);
+}
+
+aiFab?.addEventListener('click', () => {
+  toggleAiDrawer();
+  audioEngine.playChime(590);
+});
+aiClose?.addEventListener('click', () => toggleAiDrawer(false));
+
+document.querySelectorAll<HTMLButtonElement>('[data-ask]').forEach((chip) => {
+  chip.addEventListener('click', () => {
+    const q = chip.dataset.ask ?? '';
+    appendAiMessage('user', q);
+    const reply = answerVisitorQuery(q);
+    appendAiMessage('bot', reply.text, reply);
+    audioEngine.playChime(650);
+  });
+});
+
+aiForm?.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const q = aiInput?.value.trim() ?? '';
+  if (!q) return;
+  appendAiMessage('user', q);
+  if (aiInput) aiInput.value = '';
+  const reply = answerVisitorQuery(q);
+  appendAiMessage('bot', reply.text, reply);
+  audioEngine.playChime(650);
 });

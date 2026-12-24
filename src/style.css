@@ -1370,6 +1370,332 @@ body {
   letter-spacing: 0.1em;
 }
 
+/* CS Education (2025-2029) & GitHub Telemetry */
+.cs-meta-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 0.75fr;
+  gap: 22px;
+  margin-bottom: 24px;
+}
+
+@media (max-width: 900px) {
+  .cs-meta-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.cs-degree {
+  font-size: 1.35rem;
+  font-weight: 500;
+  color: #fff;
+  margin-bottom: 6px;
+}
+
+.cs-sub {
+  font-size: 0.88rem;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.milestone-list {
+  margin-top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.milestone-row {
+  display: flex;
+  gap: 12px;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: var(--muted);
+  padding-top: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.milestone-year {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--gold);
+  flex-shrink: 0;
+}
+
+.gh-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.gh-stats-row {
+  display: flex;
+  gap: 28px;
+  align-items: flex-end;
+}
+
+.gh-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.gh-stat-num {
+  font-size: 2.2rem;
+  font-weight: 500;
+  line-height: 1;
+  color: #fff;
+}
+
+.gh-stat-num--sm {
+  font-size: 1.15rem;
+  color: var(--accent);
+}
+
+.gh-stat-label {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.14em;
+  color: var(--subtle);
+}
+
+.gh-lang-bar {
+  display: flex;
+  height: 8px;
+  border-radius: 99px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.gh-lang-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  color: var(--muted);
+}
+
+.gh-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.gh-legend-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+
+/* Case Study System Architecture Flow */
+.arch-wrap {
+  margin-bottom: 14px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.arch-label {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.16em;
+  color: var(--gold);
+  margin-bottom: 8px;
+}
+
+.arch-flow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.arch-node {
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  padding: 5px 9px;
+  border-radius: 8px;
+  border: 1px solid rgba(125, 211, 252, 0.28);
+  background: rgba(125, 211, 252, 0.08);
+  color: #fff;
+}
+
+.arch-arrow {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--gold);
+}
+
+.case-challenge {
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: var(--muted);
+  margin-bottom: 12px;
+  padding-left: 10px;
+  border-left: 2px solid rgba(245, 208, 138, 0.45);
+}
+
+/* Floating ASK SUMAN AI Assistant */
+.ai-fab {
+  position: fixed;
+  right: 28px;
+  bottom: 62px;
+  z-index: 50;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(245, 208, 138, 0.4);
+  background: rgba(10, 12, 22, 0.72);
+  backdrop-filter: blur(18px);
+  color: #fff;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.14em;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45), 0 0 22px rgba(167, 139, 250, 0.2);
+  transition: all 0.25s ease;
+}
+
+.ai-fab:hover {
+  border-color: var(--gold);
+  transform: translateY(-2px);
+}
+
+.ai-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 10px var(--accent);
+  animation: pulse 2s ease-in-out infinite;
+}
+
+.ai-drawer {
+  position: fixed;
+  right: 28px;
+  bottom: 112px;
+  z-index: 55;
+  width: min(360px, calc(100vw - 40px));
+  max-height: 460px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: rgba(8, 10, 20, 0.86);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(14px) scale(0.97);
+  pointer-events: none;
+  transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ai-drawer.is-open {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+
+.ai-drawer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.ai-drawer-title {
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+.ai-messages {
+  flex: 1;
+  max-height: 220px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-right: 4px;
+}
+
+.ai-msg {
+  font-size: 0.8rem;
+  line-height: 1.5;
+  padding: 9px 11px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.ai-msg--bot {
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--fg);
+  align-self: flex-start;
+}
+
+.ai-msg--user {
+  background: rgba(125, 211, 252, 0.14);
+  border-color: rgba(125, 211, 252, 0.28);
+  color: #fff;
+  align-self: flex-end;
+}
+
+.ai-msg-action {
+  margin-top: 8px;
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.1em;
+  color: var(--gold);
+  background: none;
+  border: none;
+  padding: 0;
+  text-decoration: underline;
+}
+
+.ai-quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ai-form {
+  display: flex;
+  gap: 6px;
+}
+
+.ai-form input {
+  flex: 1;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  padding: 8px 12px;
+  color: var(--fg);
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  outline: none;
+}
+
+.ai-form input:focus {
+  border-color: var(--gold);
+}
+
+/* FX Lite Mode (Reduced Motion / Old Laptops) */
+body.is-lite-mode #webgl-canvas,
+body.is-lite-mode .helix-card-art,
+body.is-lite-mode .noise-grain {
+  opacity: 0.12;
+  filter: none;
+}
+
+body.is-lite-mode .glass-card,
+body.is-lite-mode .helix-card {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  background: rgba(10, 12, 22, 0.86);
+}
+
 @media (max-width: 640px) {
   .hud-header,
   .hud-footer {

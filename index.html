@@ -47,6 +47,7 @@
       </div>
 
       <nav class="hud-nav">
+        <button class="pill-btn pill-btn--ghost pill-btn--sm" id="btn-fx" aria-pressed="true" title="Toggle Reduced Motion / Lite Mode">FX: ON</button>
         <button class="pill-btn pill-btn--ghost pill-btn--sm" id="btn-cmd" title="Command Palette (Cmd+K)">⌘K</button>
         <button class="pill-btn pill-btn--ghost pill-btn--sm" id="btn-sound" aria-pressed="false">SOUND</button>
         <button class="pill-btn pill-btn--ghost" id="btn-nav-work">WORK</button>
@@ -61,7 +62,7 @@
         <div class="hero-wrap">
           <div class="eyebrow-row reveal" data-speed="0.06">
             <span class="live-dot"></span>
-            <span>FULL-STACK · AI / ML · FRONTEND</span>
+            <span>CS STUDENT '25–'29 · FULL-STACK · AI / ML · FRONTEND</span>
           </div>
 
           <h1 class="display-title reveal" data-speed="0.04">
@@ -80,6 +81,7 @@
               <div class="hero-actions">
                 <button class="pill-btn pill-btn--accent" id="btn-hero-work">EXPLORE WORK ↓</button>
                 <button class="pill-btn" id="btn-hero-contact">LET'S TALK</button>
+                <a class="pill-btn pill-btn--ghost" id="btn-resume" href="#" style="text-decoration: none; display: none">RESUME ↓</a>
               </div>
             </div>
 
@@ -150,6 +152,38 @@
           </header>
 
           <div class="skills-grid" id="skills-grid"></div>
+
+          <!-- CS Education (2025-2029) & Live GitHub Telemetry -->
+          <div class="cs-meta-grid reveal" data-speed="0.03">
+            <div class="glass-card spotlight-card cs-card">
+              <div class="card-eyebrow">EDUCATION &amp; CS JOURNEY // 2025–2029</div>
+              <div class="cs-degree">Computer Science Student</div>
+              <p class="cs-sub">
+                2025–2029 session · focused on building real, shippable systems early across full-stack engineering, AI/ML, and creative frontend.
+              </p>
+              <div class="proj-stack" id="core-cs-chips" style="margin-top: 12px"></div>
+              <div class="milestone-list" id="milestone-list"></div>
+            </div>
+
+            <div class="glass-card spotlight-card gh-card">
+              <div class="card-eyebrow" id="gh-status-tag">GITHUB TELEMETRY // @SUMAN-RAJ-19</div>
+              <div class="gh-stats-row">
+                <div class="gh-stat">
+                  <span class="gh-stat-num" id="gh-repos">—</span>
+                  <span class="gh-stat-label">PUBLIC REPOS</span>
+                </div>
+                <div class="gh-stat">
+                  <span class="gh-stat-num gh-stat-num--sm" id="gh-push">—</span>
+                  <span class="gh-stat-label">LATEST PUSH</span>
+                </div>
+              </div>
+              <div class="gh-lang-bar" id="gh-lang-bar"></div>
+              <div class="gh-lang-legend" id="gh-lang-legend"></div>
+              <a class="pill-btn pill-btn--sm" href="https://github.com/Suman-Raj-19" target="_blank" rel="noreferrer" style="text-decoration: none; width: fit-content; margin-top: 6px">
+                PROFILE ↗
+              </a>
+            </div>
+          </div>
 
           <div class="lab-bar glass-card spotlight-card reveal" data-speed="0.04">
             <div class="lab-bar-left">
@@ -224,9 +258,14 @@
           </div>
           <button class="pill-btn pill-btn--sm" data-close-modal="modal-case">CLOSE ✕</button>
         </div>
-        <p class="hero-desc" id="case-summary" style="margin-bottom: 16px"></p>
-        <div class="proj-impact" id="case-impact" style="margin-bottom: 16px"></div>
-        <div class="proj-stack" id="case-stack" style="margin-bottom: 22px"></div>
+        <p class="hero-desc" id="case-summary" style="margin-bottom: 14px"></p>
+        <div class="arch-wrap">
+          <div class="arch-label">SYSTEM ARCHITECTURE</div>
+          <div class="arch-flow" id="case-arch"></div>
+        </div>
+        <div class="case-challenge" id="case-challenge"></div>
+        <div class="proj-impact" id="case-impact" style="margin-bottom: 14px"></div>
+        <div class="proj-stack" id="case-stack" style="margin-bottom: 20px"></div>
         <div class="finale-actions" style="justify-content: flex-start; margin-top: 0">
           <a class="pill-btn pill-btn--accent" id="case-repo-link" href="https://github.com/Suman-Raj-19" target="_blank" rel="noreferrer" style="text-decoration: none">
             VIEW ON GITHUB ↗
@@ -288,6 +327,32 @@
         <div class="cmd-list" id="cmd-list"></div>
       </div>
     </div>
+
+    <!-- Floating ASK SUMAN AI Assistant -->
+    <button class="ai-fab" id="ai-fab" aria-expanded="false" aria-controls="ai-drawer">
+      <span class="ai-dot"></span>
+      <span>ASK AI</span>
+    </button>
+
+    <aside class="ai-drawer glass-card" id="ai-drawer" aria-hidden="true">
+      <div class="ai-drawer-head">
+        <div>
+          <div class="card-eyebrow" style="margin-bottom: 2px">SUMAN AI // LOCAL GUIDE</div>
+          <div class="ai-drawer-title">Ask about Suman</div>
+        </div>
+        <button class="pill-btn pill-btn--sm" id="ai-close">✕</button>
+      </div>
+      <div class="ai-messages" id="ai-messages"></div>
+      <div class="ai-quick" id="ai-quick">
+        <button class="stack-chip" data-ask="Tell me about PocketMic">PocketMic?</button>
+        <button class="stack-chip" data-ask="What is Suman's CS background?">CS '25–'29?</button>
+        <button class="stack-chip" data-ask="Is Suman open to internships?">Internships?</button>
+      </div>
+      <form class="ai-form" id="ai-form">
+        <input type="text" id="ai-input" placeholder="Ask about projects, stack, DSA..." autocomplete="off" />
+        <button type="submit" class="pill-btn pill-btn--accent pill-btn--sm">→</button>
+      </form>
+    </aside>
 
     <script type="module" src="/src/main.ts"></script>
   </body>

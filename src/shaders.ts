@@ -5,6 +5,7 @@ export const particleVertexShader = /* glsl */ `
   uniform vec2 uMouse;
   uniform float uTurbulence;
   uniform float uMutate;
+  uniform float uAudio;
   uniform vec2 uShockCenter;
   uniform float uShockTime;
 
@@ -48,7 +49,9 @@ export const particleVertexShader = /* glsl */ `
     pos += flowNoise(pos, flowTime);
     pos += normalize(pos + vec3(0.0001)) * sin(uTime * 2.1 + aRandom * 10.0) * uMutate * 0.45;
 
-    // Gentle orbital spin
+    // Gentle orbital spin + live audio breathing
+    float audioPulse = 1.0 + uAudio * 0.08 * sin(uTime * 4.0 + aRandom * 6.28);
+    pos *= audioPulse;
     float angle = uTime * 0.09 + p * 0.38;
     float cs = cos(angle);
     float sn = sin(angle);
@@ -75,7 +78,7 @@ export const particleVertexShader = /* glsl */ `
       pos.z += shockWave * 1.5;
     }
 
-    vEnergy = influence * 0.7 + uMutate * 0.45 + shockWave * 1.3;
+    vEnergy = influence * 0.7 + uMutate * 0.45 + shockWave * 1.3 + uAudio * 0.65;
 
     vec4 mvPosition = modelViewMatrix * vec4(pos, 1.0);
     vDepth = -mvPosition.z;
@@ -83,7 +86,7 @@ export const particleVertexShader = /* glsl */ `
     // Crisp fine stardust (not blobby dots)
     float twinkle = 0.72 + 0.28 * sin(uTime * (2.2 + aRandom * 3.0) + aRandom * 25.0);
     float baseSize = aSize * uPixelRatio * (19.0 / max(1.8, -mvPosition.z)) * twinkle;
-    gl_PointSize = clamp(baseSize * (1.0 + influence * 0.45 + shockWave * 0.9), 1.0, 14.0);
+    gl_PointSize = clamp(baseSize * (1.0 + influence * 0.45 + shockWave * 0.9 + uAudio * 0.38), 1.0, 15.0);
     gl_Position = projectionMatrix * mvPosition;
   }
 `;

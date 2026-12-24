@@ -12,6 +12,18 @@
     />
   </head>
   <body>
+    <!-- Cinematic 1.2s Preloader -->
+    <div class="preloader" id="preloader" aria-hidden="false">
+      <div class="preloader-inner">
+        <div class="preloader-brand">SUMAN <span class="preloader-thin">RAJ</span></div>
+        <div class="preloader-bar"><div class="preloader-fill" id="preloader-fill"></div></div>
+        <div class="preloader-meta">
+          <span id="preloader-status">INITIALIZING WEBGL2...</span>
+          <span id="preloader-pct">00%</span>
+        </div>
+      </div>
+    </div>
+
     <!-- Fullscreen fixed WebGL canvas -->
     <canvas id="webgl-canvas"></canvas>
     <div class="vignette"></div>

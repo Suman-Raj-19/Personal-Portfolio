@@ -1,5 +1,6 @@
 import './style.css';
 import { audioEngine } from './audio';
+import { mountCardArt } from './cardArt';
 import {
   PORTFOLIO_OWNER,
   PORTFOLIO_PROJECTS,
@@ -15,7 +16,34 @@ const dots = Array.from(document.querySelectorAll<HTMLButtonElement>('.dot'));
 const chapters = Array.from(document.querySelectorAll<HTMLElement>('[data-chapter]'));
 const hudCoords = document.getElementById('hud-coords') as HTMLElement;
 const chapterCounter = document.getElementById('chapter-counter') as HTMLElement;
+const hudFooter = document.querySelector('.hud-footer') as HTMLElement;
 const topProgress = document.getElementById('top-progress') as HTMLElement;
+
+// Cinematic 1.1s Preloader sequence
+const preloader = document.getElementById('preloader') as HTMLElement | null;
+const preloaderFill = document.getElementById('preloader-fill') as HTMLElement | null;
+const preloaderPct = document.getElementById('preloader-pct') as HTMLElement | null;
+const preloaderStatus = document.getElementById('preloader-status') as HTMLElement | null;
+if (preloader && preloaderFill && preloaderPct && preloaderStatus) {
+  const startT = performance.now();
+  const duration = 950;
+  const tickLoader = (now: number) => {
+    const p = Math.min(1, (now - startT) / duration);
+    const eased = 1 - Math.pow(1 - p, 3);
+    const pct = Math.round(eased * 100);
+    preloaderFill.style.width = `${pct}%`;
+    preloaderPct.textContent = `${String(pct).padStart(2, '0')}%`;
+    if (p > 0.35 && p < 0.78) preloaderStatus.textContent = 'COMPILING SHADERS...';
+    if (p >= 0.78 && p < 1) preloaderStatus.textContent = 'WORLD READY';
+    if (p < 1) {
+      requestAnimationFrame(tickLoader);
+    } else {
+      preloader.classList.add('is-done');
+      preloader.setAttribute('aria-hidden', 'true');
+    }
+  };
+  requestAnimationFrame(tickLoader);
+}
 
 let lastActiveStage = -1;
 
@@ -62,6 +90,7 @@ carouselStage.innerHTML = PORTFOLIO_PROJECTS.map((p, idx) => {
     data-helix-idx="${idx}"
     style="--tint-a:${t.a}; --tint-b:${t.b}; --tint-glow:${t.glow}; --tint-accent:${t.accent};"
   >
+    <canvas class="helix-card-art" data-art-id="${p.id}" aria-hidden="true"></canvas>
     <div class="helix-card-top">
       <span class="helix-card-emblem">${p.index} // ${p.year}</span>
       <span>${p.category}</span>
@@ -101,6 +130,11 @@ carouselMenu.innerHTML = PORTFOLIO_PROJECTS.map(
 ).join('');
 
 const helixCards = Array.from(document.querySelectorAll<HTMLElement>('.helix-card'));
+// Mount bespoke generative canvas artwork behind each card
+carouselStage.querySelectorAll<HTMLCanvasElement>('.helix-card-art').forEach((artCanvas) => {
+  const id = artCanvas.dataset.artId ?? '';
+  mountCardArt(artCanvas, id);
+});
 const carouselMenuBtns = Array.from(
   document.querySelectorAll<HTMLButtonElement>('[data-carousel-jump]')
 );
@@ -184,6 +218,7 @@ const world = new WebGLWorld(canvas, (progress, activeStage) => {
       dot.classList.toggle('is-active', idx === activeStage);
     });
     chapterCounter.textContent = `0${activeStage + 1} / 04`;
+    hudFooter?.classList.toggle('is-subtle', activeStage === 1);
   }
 });
 
@@ -385,6 +420,7 @@ const btnSound = document.getElementById('btn-sound') as HTMLButtonElement;
 btnSound.addEventListener('click', () => {
   const active = audioEngine.toggle();
   btnSound.textContent = active ? 'SOUND: ON' : 'SOUND';
+  btnSound.classList.toggle('is-sound-on', active);
   btnSound.setAttribute('aria-pressed', String(active));
 });
 

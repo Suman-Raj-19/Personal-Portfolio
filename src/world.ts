@@ -3,6 +3,7 @@ import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
+import { audioEngine } from './audio';
 import {
   haloFragmentShader,
   haloVertexShader,
@@ -287,6 +288,7 @@ export class WebGLWorld {
         uMouse: { value: new THREE.Vector2() },
         uTurbulence: { value: PALETTE_PRESETS[0].turbulence },
         uMutate: { value: 0 },
+        uAudio: { value: 0 },
         uShockCenter: { value: new THREE.Vector2() },
         uShockTime: { value: -1 },
         uDimFactor: { value: 1.0 },
@@ -409,12 +411,14 @@ export class WebGLWorld {
     const workProximity = Math.exp(-Math.pow(this.currentProgress - 1.0, 2) * 1.9);
     const finaleProximity = Math.exp(-Math.pow(this.currentProgress - 3.0, 2) * 1.8);
 
+    const audioEnergy = audioEngine.getEnergy();
     this.particleMat.uniforms.uTime.value = elapsed;
     this.particleMat.uniforms.uProgress.value = this.currentProgress;
     this.particleMat.uniforms.uMouse.value.copy(this.mouse);
     this.particleMat.uniforms.uMutate.value = this.mutateBoost;
+    this.particleMat.uniforms.uAudio.value = audioEnergy;
     this.particleMat.uniforms.uShockTime.value = this.shockTime;
-    this.particleMat.uniforms.uDimFactor.value = 1.0 - workProximity * 0.28;
+    this.particleMat.uniforms.uDimFactor.value = 1.0 - workProximity * 0.28 + audioEnergy * 0.14;
 
     // Glass shards drift vertically with scroll
     this.shardMat.uniforms.uTime.value = elapsed;
@@ -428,11 +432,11 @@ export class WebGLWorld {
       Math.sin(elapsed * 0.22) * 0.14 + (1.0 - finaleProximity) * 0.48;
     this.ribbonMesh.rotation.y = elapsed * 0.1 + this.mouse.x * 0.28;
     this.ribbonMesh.rotation.x = this.mouse.y * 0.2 + this.currentProgress * 0.22;
-    const ribbonScale = 0.85 + finaleProximity * 0.24 + this.mutateBoost * 0.1;
+    const ribbonScale = 0.85 + finaleProximity * 0.24 + this.mutateBoost * 0.1 + audioEnergy * 0.08;
     this.ribbonMesh.scale.setScalar(ribbonScale);
     this.ribbonMat.uniforms.uTime.value = elapsed;
-    this.ribbonMat.uniforms.uMutate.value = this.mutateBoost;
-    this.ribbonMat.uniforms.uOpacity.value = 0.34 + finaleProximity * 0.46 - workProximity * 0.16;
+    this.ribbonMat.uniforms.uMutate.value = this.mutateBoost + audioEnergy * 0.45;
+    this.ribbonMat.uniforms.uOpacity.value = 0.34 + finaleProximity * 0.46 - workProximity * 0.16 + audioEnergy * 0.18;
     this.ribbonMat.uniforms.uColorA.value.copy(this.particleMat.uniforms.uColorA.value);
     this.ribbonMat.uniforms.uColorB.value.copy(this.particleMat.uniforms.uColorB.value);
     this.ribbonMat.uniforms.uColorC.value.copy(this.particleMat.uniforms.uColorC.value);

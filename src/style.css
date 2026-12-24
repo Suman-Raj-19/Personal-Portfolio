@@ -36,6 +36,71 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* Cinematic Preloader */
+.preloader {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: #030307;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.65s cubic-bezier(0.16, 1, 0.3, 1),
+    visibility 0.65s ease;
+}
+
+.preloader.is-done {
+  opacity: 0;
+  transform: translateY(-28px);
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.preloader-inner {
+  width: min(320px, calc(100vw - 48px));
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.preloader-brand {
+  font-size: 1.85rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: #fff;
+  text-align: center;
+}
+
+.preloader-thin {
+  font-weight: 300;
+  color: var(--gold);
+}
+
+.preloader-bar {
+  width: 100%;
+  height: 2px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+}
+
+.preloader-fill {
+  width: 0%;
+  height: 100%;
+  background: linear-gradient(90deg, var(--gold), var(--accent-2), var(--accent));
+  box-shadow: 0 0 14px rgba(245, 208, 138, 0.7);
+}
+
+.preloader-meta {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.16em;
+  color: var(--muted);
+}
+
 /* Custom sleek scrollbar */
 ::-webkit-scrollbar {
   width: 5px;
@@ -705,6 +770,22 @@ body {
   transition: border-color 0.3s ease;
 }
 
+.helix-card-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.9;
+  mix-blend-mode: screen;
+}
+
+.helix-card > *:not(.helix-card-art) {
+  position: relative;
+  z-index: 2;
+}
+
 .helix-card::after {
   content: '';
   position: absolute;
@@ -1003,6 +1084,13 @@ body {
   animation: shimmerFlow 2.6s ease infinite;
 }
 
+#btn-sound.is-sound-on {
+  border-color: rgba(125, 211, 252, 0.55);
+  background: rgba(125, 211, 252, 0.14);
+  color: #fff;
+  box-shadow: 0 0 18px rgba(125, 211, 252, 0.25);
+}
+
 /* Fixed Minimal Bottom HUD */
 .hud-footer {
   position: fixed;
@@ -1013,8 +1101,18 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 18px 36px;
+  padding: 20px 36px 18px;
   pointer-events: none;
+  background: linear-gradient(to top, rgba(3, 3, 7, 0.72), transparent);
+  transition: opacity 0.35s ease;
+}
+
+.hud-footer.is-subtle {
+  opacity: 0.42;
+}
+
+.hud-footer:hover {
+  opacity: 1;
 }
 
 .hud-footer > * {
